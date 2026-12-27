@@ -1,8 +1,8 @@
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect, redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { isLocale } from "@/lib/i18n";
 import { getListingBySlug, getListingRelations } from "@/lib/content";
-import { imageUrl, pageMetadata } from "@/lib/seo";
+import { imageUrl, pageMetadata, withoutGluedDigit } from "@/lib/seo";
 import { listingJsonLd } from "@/lib/schema";
 import { categoryHeading } from "@/lib/category-copy";
 import { pastAfter } from "@/lib/dates";
@@ -25,6 +25,12 @@ export async function generateStaticParams() {
   return (data ?? []).filter((l) => l.slug).map((l) => ({ slug: l.slug as string }));
 }
 
+/**
+ * Places that left the guide but still stand in search results: the visitor gets the place's category instead of a 404.
+ * Temporary, so the address works again by itself if the place comes back.
+ */
+const LEFT: Record<string, string> = { "drabizo-fitness-center": "/kategorija/fitness" };
+
 export async function generateMetadata({ params }: { params: Promise<{ lang: string; slug: string }> }): Promise<Metadata> {
   const { lang, slug } = await params;
   if (!isLocale(lang)) return {};
@@ -44,7 +50,12 @@ export default async function ListingPage({ params }: { params: Promise<{ lang: 
   const { lang, slug } = await params;
   if (!isLocale(lang)) notFound();
   const listing = await getListingBySlug(slug, lang);
-  if (!listing) notFound();
+  if (!listing) {
+    const real = withoutGluedDigit(slug);
+    if (real && (await getListingBySlug(real, lang))) permanentRedirect(`/${lang}/mesta/${real}`);
+    if (LEFT[slug]) redirect(`/${lang}${LEFT[slug]}`);
+    notFound();
+  }
   const { promotions, events, similar, mixed } = await getListingRelations(listing, lang);
   const t = ui(lang);
   const c = placeCopy(lang);

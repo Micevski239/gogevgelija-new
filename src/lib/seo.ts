@@ -81,3 +81,39 @@ export function pageMetadata(opts: {
     twitter: { card: "summary_large_image", title, description: clip(description, 200), images: [image] },
   };
 }
+
+/**
+ * Until 27.12.2026 the breadcrumb markup held each crumb's path with its position glued on ("/mesta/daily-coffee-house3"),
+ * and crawlers followed those as addresses. For an address that was not found, this is the one it most likely stands for:
+ * the same without the last digit. The caller redirects only when that one exists, because real slugs can end in a digit.
+ */
+export function withoutGluedDigit(slug: string): string | null {
+  return /.\d$/.test(slug) ? slug.slice(0, -1) : null;
+}
+
+/** First-level pages that were crawled with the position glued on ("/vodic1"). */
+const GLUED_TOP = /^(mesta|nastani|promocii|blog|vodic|otvoreno-sega|partneri)1$/;
+
+/** The real first-level path for "/vodic1"-style addresses, or null. */
+export function gluedTopPage(segment: string): string | null {
+  return GLUED_TOP.test(segment) ? `/${segment.slice(0, -1)}` : null;
+}
+
+/**
+ * Times that say nothing about a page: a database job writes the same `updated_at` on every place at once, several
+ * times a day. A time shared by most rows of a table is such a stamp and must not go out as a page's last change.
+ * A few rows edited together (three guides written in one go) keep their time.
+ */
+export function bulkStamps(rows: { updated_at?: string | null }[]): Set<string> {
+  const seen = new Map<string, number>();
+  for (const r of rows) if (r.updated_at) seen.set(r.updated_at, (seen.get(r.updated_at) ?? 0) + 1);
+  return new Set([...seen].filter(([, n]) => n >= 3 && n > rows.length / 2).map(([t]) => t));
+}
+
+/** The sitemap is split by kind of page, so Search Console shows which kind is not being read. */
+export const SITEMAP_SECTIONS = ["pages", "places", "events", "deals", "guides"] as const;
+export type SitemapSection = (typeof SITEMAP_SECTIONS)[number];
+
+export function sitemapSectionUrl(section: SitemapSection): string {
+  return `${SITE_URL}/sitemaps/sitemap/${section}.xml`;
+}

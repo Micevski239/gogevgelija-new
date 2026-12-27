@@ -115,7 +115,7 @@ export function PlaceInfoCard({ listing, events, lang, wide }: { listing: Listin
         <ul className={`flex flex-wrap gap-2 border-t border-border pt-5 max-xl:grid max-xl:grid-cols-2 max-xl:gap-2.5 ${links.length % 2 === 1 ? "max-xl:[&>li:first-child]:col-span-2" : ""} ${wide && !listing.hours ? "md:max-lg:border-t-0 md:max-lg:pt-0" : ""}`}>
           {links.map((l) => (
             <li key={l.track}>
-              <a href={l.href} data-track={l.track} rel="noopener" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-foreground/15 px-4 text-sm font-bold transition hover:border-foreground hover:bg-foreground hover:text-white max-xl:w-full max-xl:justify-center max-xl:px-2">
+              <a href={l.href} data-track={l.track} rel="sponsored noopener" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-foreground/15 px-4 text-sm font-bold transition hover:border-foreground hover:bg-foreground hover:text-white max-xl:w-full max-xl:justify-center max-xl:px-2">
                 <l.icon size={17} />{l.label}
               </a>
             </li>

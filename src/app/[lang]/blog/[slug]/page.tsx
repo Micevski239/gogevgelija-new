@@ -1,9 +1,9 @@
 import Image from "next/image";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import type { Metadata } from "next";
 import { isLocale } from "@/lib/i18n";
 import { getAllBlogPosts, getBlogPostBySlug } from "@/lib/content";
-import { imageUrl, pageMetadata } from "@/lib/seo";
+import { imageUrl, pageMetadata, withoutGluedDigit } from "@/lib/seo";
 import { articleJsonLd, faqJsonLd } from "@/lib/schema";
 import { sectionFaqs, wasUpdated } from "@/lib/guide";
 import { formatDate, ui } from "@/lib/ui";
@@ -44,7 +44,11 @@ export default async function BlogPostPage({ params }: { params: Promise<{ lang:
   const { lang, slug } = await params;
   if (!isLocale(lang)) notFound();
   const [post, all] = await Promise.all([getBlogPostBySlug(slug, lang), getAllBlogPosts(lang)]);
-  if (!post) notFound();
+  if (!post) {
+    const real = withoutGluedDigit(slug);
+    if (real && (await getBlogPostBySlug(real, lang))) permanentRedirect(`/${lang}/blog/${real}`);
+    notFound();
+  }
   const t = ui(lang);
   const mk = lang === "mk";
   const hero = imageUrl(post.image);

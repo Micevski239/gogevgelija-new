@@ -1,9 +1,9 @@
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect, redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { isLocale, type Locale } from "@/lib/i18n";
 import { getCategoryBySlug, getListingCategories, getListingsByCategory } from "@/lib/content";
 import { categoryCopy } from "@/lib/category-copy";
-import { imageUrl, pageMetadata } from "@/lib/seo";
+import { imageUrl, pageMetadata, withoutGluedDigit } from "@/lib/seo";
 import { faqJsonLd, itemListJsonLd } from "@/lib/schema";
 import { ui } from "@/lib/ui";
 import { supabase } from "@/lib/supabase";
@@ -26,7 +26,7 @@ async function load(slug: string, lang: Locale) {
   const category = await getCategoryBySlug(slug, lang);
   if (!category || category.appliesTo === "event") return null;
   const listings = await getListingsByCategory(category.id, lang);
-  if (listings.length === 0) return null; // no thin, empty category pages in the index
+  if (listings.length === 0) return "empty" as const; // no thin, empty category pages in the index
   return { category, listings, copy: categoryCopy(category.slug, category.name, listings, lang) };
 }
 
@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   const { lang, categorySlug } = await params;
   if (!isLocale(lang)) return {};
   const data = await load(categorySlug, lang);
-  if (!data) return {};
+  if (!data || data === "empty") return {};
   const img = imageUrl(data.category.image) ?? imageUrl(data.listings[0]?.image);
   return pageMetadata({ lang, path: `/kategorija/${categorySlug}`, title: data.copy.metaTitle, description: data.copy.metaDescription, image: img });
 }
@@ -43,7 +43,13 @@ export default async function CategoryPage({ params }: { params: Promise<{ lang:
   const { lang, categorySlug } = await params;
   if (!isLocale(lang)) notFound();
   const data = await load(categorySlug, lang);
-  if (!data) notFound();
+  // A category whose last place left keeps its address: visitors see all places until a new one joins it.
+  if (data === "empty") redirect(`/${lang}/mesta`);
+  if (!data) {
+    const real = withoutGluedDigit(categorySlug);
+    if (real && (await getCategoryBySlug(real, lang))) permanentRedirect(`/${lang}/kategorija/${real}`);
+    notFound();
+  }
   const { category, listings, copy } = data;
   const t = ui(lang);
   const mk = lang === "mk";

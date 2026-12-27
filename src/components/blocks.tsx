@@ -14,6 +14,7 @@ import { SECTION_TITLE } from "./type";
 /**
  * Visible breadcrumb trail plus its BreadcrumbList markup. The last crumb is the current page. On a phone and a tablet the
  * title right under it says the same, so there the trail is only the way back, and a first-level page has none.
+ * The key is the position alone: a key built from the path ("/mesta/x3") is read by crawlers as an address and returns 404.
  */
 export function Breadcrumbs({ lang, crumbs }: { lang: Locale; crumbs: Crumb[] }) {
   const t = ui(lang);
@@ -24,7 +25,7 @@ export function Breadcrumbs({ lang, crumbs }: { lang: Locale; crumbs: Crumb[] })
       <nav aria-label="Breadcrumb" className={`text-sm font-medium text-muted ${crumbs.length === 1 ? "max-xl:hidden" : ""}`}>
         <ol className="flex flex-wrap items-center gap-1.5">
           {all.map((c, i) => (
-            <li key={c.path + i} className={`flex items-center gap-1.5 ${i === all.length - 1 ? "max-xl:hidden" : ""}`}>
+            <li key={i} className={`flex items-center gap-1.5 ${i === all.length - 1 ? "max-xl:hidden" : ""}`}>
               {i > 0 && <span aria-hidden="true">/</span>}
               {i < all.length - 1 ? (
                 <Link href={`/${lang}${c.path}`} className="-my-2 inline-block py-2 hover:underline max-xl:-my-3 max-xl:py-3">{c.name}</Link>

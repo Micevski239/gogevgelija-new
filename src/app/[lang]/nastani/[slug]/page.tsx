@@ -1,8 +1,8 @@
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import type { Metadata } from "next";
 import { isLocale } from "@/lib/i18n";
 import { getAllEvents, getEventBySlug } from "@/lib/content";
-import { imageUrl, pageMetadata } from "@/lib/seo";
+import { imageUrl, pageMetadata, withoutGluedDigit } from "@/lib/seo";
 import { eventJsonLd } from "@/lib/schema";
 import { eventWhen, pastAfter, type ParsedEventDate } from "@/lib/dates";
 import { ui } from "@/lib/ui";
@@ -55,7 +55,11 @@ export default async function EventPage({ params }: { params: Promise<{ lang: st
   const { lang, slug } = await params;
   if (!isLocale(lang)) notFound();
   const [event, all] = await Promise.all([getEventBySlug(slug, lang), getAllEvents(lang)]);
-  if (!event) notFound();
+  if (!event) {
+    const real = withoutGluedDigit(slug);
+    if (real && (await getEventBySlug(real, lang))) permanentRedirect(`/${lang}/nastani/${real}`);
+    notFound();
+  }
   const t = ui(lang);
   const mk = lang === "mk";
   const { date } = event;

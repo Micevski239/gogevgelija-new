@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { alternateLocales, pageMetadata } from "./seo";
+import { alternateLocales, bulkStamps, gluedTopPage, pageMetadata, withoutGluedDigit } from "./seo";
 
 // Characterization tests: they pin today's canonical, hreflang and Open Graph output,
 // so a refactor of the URL builders cannot change it.
@@ -84,5 +84,37 @@ describe("pageMetadata", () => {
     const m = pageMetadata({ lang: "en", path: "/blog/a", type: "article", ...base });
     expect((m.openGraph as { type: string }).type).toBe("article");
     expect((m.openGraph as { url: string }).url).toBe(`${S}/en/blog/a`);
+  });
+});
+
+describe("addresses crawled with a digit glued on", () => {
+  it("offers the slug without its last digit, also when the real slug ends in a digit", () => {
+    expect(withoutGluedDigit("daily-coffee-house3")).toBe("daily-coffee-house");
+    expect(withoutGluedDigit("ju-band-at-restaurant-velvicia-22")).toBe("ju-band-at-restaurant-velvicia-2");
+  });
+  it("offers nothing for a slug that does not end in a digit, or is one digit long", () => {
+    expect(withoutGluedDigit("daily-coffee-house")).toBeNull();
+    expect(withoutGluedDigit("3")).toBeNull();
+  });
+  it("knows the first-level pages and nothing else", () => {
+    expect(gluedTopPage("vodic1")).toBe("/vodic");
+    expect(gluedTopPage("otvoreno-sega1")).toBe("/otvoreno-sega");
+    expect(gluedTopPage("vodic2")).toBeNull();
+    expect(gluedTopPage("nesto1")).toBeNull();
+  });
+});
+
+describe("bulkStamps", () => {
+  const job = "2026-12-27T18:00:00.157567+00:00";
+  const edit = "2026-12-16T09:12:44.1+00:00";
+  const row = (updated_at: string | null) => ({ updated_at });
+  it("marks a time shared by most rows, and keeps a real edit", () => {
+    const stamps = bulkStamps([row(job), row(job), row(job), row(job), row(edit), row(null)]);
+    expect(stamps.has(job)).toBe(true);
+    expect(stamps.has(edit)).toBe(false);
+  });
+  it("keeps a time shared by a few rows edited together", () => {
+    const stamps = bulkStamps([row(edit), row(edit), row(edit), row("a"), row("b"), row("c"), row("d")]);
+    expect(stamps.size).toBe(0);
   });
 });

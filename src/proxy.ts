@@ -39,14 +39,15 @@ export function proxy(request: NextRequest) {
   if (hasLocale) return;
 
   const cookieLocale = request.cookies.get(LOCALE_COOKIE.name)?.value;
-  const locale: Locale =
-    cookieLocale && isLocale(cookieLocale)
-      ? cookieLocale
-      : localeFromHeader(request.headers.get("accept-language"));
+  const header = request.headers.get("accept-language");
+  const locale: Locale = cookieLocale && isLocale(cookieLocale) ? cookieLocale : localeFromHeader(header);
+  // A visitor's language can change, so a browser gets a temporary redirect. A crawler (no cookie, no language header)
+  // always gets Macedonian, and a permanent one tells the search engine that "/" and "/mk" are one page.
+  const status = !cookieLocale && !header ? 308 : 307;
 
   const url = request.nextUrl.clone();
   url.pathname = `/${locale}${pathname === "/" ? "" : pathname}`;
-  const response = NextResponse.redirect(url);
+  const response = NextResponse.redirect(url, status);
   response.cookies.set(LOCALE_COOKIE.name, locale, {
     path: "/",
     maxAge: LOCALE_COOKIE.maxAge,

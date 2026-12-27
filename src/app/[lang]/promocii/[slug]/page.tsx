@@ -1,8 +1,8 @@
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import type { Metadata } from "next";
 import { isLocale } from "@/lib/i18n";
 import { getAllPromotions, getPromotionBySlug } from "@/lib/content";
-import { imageUrl, pageMetadata } from "@/lib/seo";
+import { imageUrl, pageMetadata, withoutGluedDigit } from "@/lib/seo";
 import { promotionJsonLd } from "@/lib/schema";
 import { formatDate, ui } from "@/lib/ui";
 import { supabase } from "@/lib/supabase";
@@ -41,7 +41,11 @@ export default async function PromotionPage({ params }: { params: Promise<{ lang
   const { lang, slug } = await params;
   if (!isLocale(lang)) notFound();
   const [promo, all] = await Promise.all([getPromotionBySlug(slug, lang), getAllPromotions(lang)]);
-  if (!promo) notFound();
+  if (!promo) {
+    const real = withoutGluedDigit(slug);
+    if (real && (await getPromotionBySlug(real, lang))) permanentRedirect(`/${lang}/promocii/${real}`);
+    notFound();
+  }
   const t = ui(lang);
   const mk = lang === "mk";
   const hero = imageUrl(promo.image ?? promo.thumbnailImage);
