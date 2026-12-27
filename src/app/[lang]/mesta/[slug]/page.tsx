@@ -1,6 +1,7 @@
 import { notFound, permanentRedirect, redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { isLocale } from "@/lib/i18n";
+import { hasGreek, localPath } from "@/lib/greek-pages";
 import { getListingBySlug, getListingRelations } from "@/lib/content";
 import { imageUrl, pageMetadata, withoutGluedDigit } from "@/lib/seo";
 import { listingJsonLd } from "@/lib/schema";
@@ -34,15 +35,17 @@ const LEFT: Record<string, string> = { "drabizo-fitness-center": "/kategorija/fi
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string; slug: string }> }): Promise<Metadata> {
   const { lang, slug } = await params;
-  if (!isLocale(lang)) return {};
+  if (!isLocale(lang) || (lang === "el" && !hasGreek(`/mesta/${slug}`))) return {};
   const l = await getListingBySlug(slug, lang);
   if (!l) return {};
-  const mk = lang === "mk";
   const cat = l.category?.name;
-  const title = mk ? `${l.title}${cat ? `, ${cat.toLowerCase()}` : ""} во Гевгелија` : `${l.title}${cat ? `, ${cat.toLowerCase()}` : ""} in Gevgelija`;
-  const facts = mk
-    ? `Работно време, ${l.menu.length ? "мени и цени, " : ""}контакт и насоки.`
-    : `Opening hours, ${l.menu.length ? "menu and prices, " : ""}contact and directions.`;
+  const named = `${l.title}${cat ? `, ${cat.toLowerCase()}` : ""}`;
+  const title = { mk: `${named} во Гевгелија`, en: `${named} in Gevgelija`, el: `${named} στη Γευγελή` }[lang];
+  const facts = {
+    mk: `Работно време, ${l.menu.length ? "мени и цени, " : ""}контакт и насоки.`,
+    en: `Opening hours, ${l.menu.length ? "menu and prices, " : ""}contact and directions.`,
+    el: `Ωράριο, ${l.menu.length ? "μενού και τιμές, " : ""}στοιχεία επικοινωνίας και οδηγίες διαδρομής.`,
+  }[lang];
   const description = l.description ? `${l.description} ${facts}` : `${l.title}${l.address ? `, ${l.address}` : ""}. ${facts}`;
   const trial = trialMeta(l, lang, facts);
   if (trial) return pageMetadata({ lang, path: `/mesta/${l.slug}`, ...trial, absoluteTitle: true, image: imageUrl(l.image) });
@@ -52,10 +55,12 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
 export default async function ListingPage({ params }: { params: Promise<{ lang: string; slug: string }> }) {
   const { lang, slug } = await params;
   if (!isLocale(lang)) notFound();
+  // Greek exists only for the places on its list; the proxy sends the others to English before this runs.
+  if (lang === "el" && !hasGreek(`/mesta/${slug}`)) notFound();
   const listing = await getListingBySlug(slug, lang);
   if (!listing) {
     const real = withoutGluedDigit(slug);
-    if (real && (await getListingBySlug(real, lang))) permanentRedirect(`/${lang}/mesta/${real}`);
+    if (real && (await getListingBySlug(real, lang))) permanentRedirect(localPath(lang, `/mesta/${real}`));
     if (LEFT[slug]) redirect(`/${lang}${LEFT[slug]}`);
     notFound();
   }
@@ -154,13 +159,13 @@ export default async function ListingPage({ params }: { params: Promise<{ lang: 
       )}
 
       {similar.length > 0 && listing.category && (
-        <Section title={categoryTitle} href={`/${lang}/kategorija/${listing.category.slug}`} linkLabel={t.seeAll} below={mixed ? { title: lang === "mk" ? "Други места во Гевгелија" : "More places in Gevgelija", href: `/${lang}/mesta` } : undefined}>
+        <Section title={categoryTitle} href={localPath(lang, `/kategorija/${listing.category.slug}`)} linkLabel={t.seeAll} below={mixed ? { title: { mk: "Други места во Гевгелија", en: "More places in Gevgelija", el: "Περισσότερα μέρη στη Γευγελή" }[lang], href: localPath(lang, "/mesta") } : undefined}>
           <TileGrid count={similar.length} phone="row">{similar.map((l) => <li key={l.id}><PlaceTile small listing={l} lang={lang} line={mixed ? "mixed" : "address"} /></li>)}</TileGrid>
         </Section>
       )}
 
       {guides.length > 0 && (
-        <Section title={t.guidesHere} href={guides.length > 4 ? `/${lang}/blog` : undefined} linkLabel={t.seeAll}>
+        <Section title={t.guidesHere} href={guides.length > 4 ? localPath(lang, "/blog") : undefined} linkLabel={t.seeAll}>
           <GuideList few={guides.length > 3} count={guides.length > 3 ? 0 : guides.length}>{guides.slice(0, 4).map((p) => <li key={p.id}><GuideTile post={p} lang={lang} row /></li>)}</GuideList>
         </Section>
       )}

@@ -2,15 +2,17 @@
 
 import Image from "next/image";
 import { useRef } from "react";
+import type { Locale } from "@/lib/i18n";
 import PhotoViewer, { type PhotoViewerHandle } from "./photo-viewer";
 
 const LABELS = {
   mk: { open: "Отвори фотографија", all: (n: number) => `Сите ${n} фотографии` },
   en: { open: "Open photo", all: (n: number) => `All ${n} photos` },
+  el: { open: "Άνοιγμα φωτογραφίας", all: (n: number) => `Όλες οι φωτογραφίες (${n})` },
 };
 
 /** The place page's photos, cover first; any photo opens over the whole screen. */
-export default function PhotoGallery({ images, title, lang }: { images: string[]; title: string; lang: "mk" | "en" }) {
+export default function PhotoGallery({ images, title, lang }: { images: string[]; title: string; lang: Locale }) {
   const t = LABELS[lang];
   const viewer = useRef<PhotoViewerHandle>(null);
   const n = images.length;

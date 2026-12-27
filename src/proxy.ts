@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { LOCALE_COOKIE, defaultLocale, isLocale, locales, type Locale } from "@/lib/i18n";
+import { LOCALE_COOKIE, defaultLocale, isLocale, type Locale } from "@/lib/i18n";
+import { hasGreek } from "@/lib/greek-pages";
 
 function parseAcceptLanguage(header: string): Locale {
   const tags = header
@@ -24,7 +25,7 @@ function parseAcceptLanguage(header: string): Locale {
 /**
  * Crawlers such as Googlebot send no Accept-Language header. They get the Macedonian
  * version, because most searches for the city come from North Macedonia. A browser that
- * sends a header with no supported language (Greek, Serbian, ...) still gets English.
+ * sends a header with no supported language (Serbian, German, ...) still gets English.
  */
 function localeFromHeader(header: string | null): Locale {
   return header ? parseAcceptLanguage(header) : "mk";
@@ -33,14 +34,24 @@ function localeFromHeader(header: string | null): Locale {
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  const hasLocale = (locales as readonly string[]).some(
-    (l) => pathname === `/${l}` || pathname.startsWith(`/${l}/`),
-  );
+  // Greek has only some of the pages (greek-pages.ts). Any other address under /el leads to the same page in English;
+  // temporary, because more pages get a Greek version over time.
+  if (pathname === "/el" || pathname.startsWith("/el/")) {
+    const rest = pathname.slice(3);
+    if (hasGreek(rest)) return;
+    const url = request.nextUrl.clone();
+    url.pathname = `/en${rest}`;
+    return NextResponse.redirect(url, 307);
+  }
+
+  const hasLocale = ["mk", "en"].some((l) => pathname === `/${l}` || pathname.startsWith(`/${l}/`));
   if (hasLocale) return;
 
   const cookieLocale = request.cookies.get(LOCALE_COOKIE.name)?.value;
   const header = request.headers.get("accept-language");
-  const locale: Locale = cookieLocale && isLocale(cookieLocale) ? cookieLocale : localeFromHeader(header);
+  const wanted: Locale = cookieLocale && isLocale(cookieLocale) ? cookieLocale : localeFromHeader(header);
+  // A Greek visitor gets the Greek page where there is one, and the English one otherwise. The cookie keeps Greek.
+  const locale: Locale = wanted === "el" && !hasGreek(pathname === "/" ? "" : pathname) ? "en" : wanted;
   // A visitor's language can change, so a browser gets a temporary redirect. A crawler (no cookie, no language header)
   // always gets Macedonian, and a permanent one tells the search engine that "/" and "/mk" are one page.
   const status = !cookieLocale && !header ? 308 : 307;
@@ -48,7 +59,7 @@ export function proxy(request: NextRequest) {
   const url = request.nextUrl.clone();
   url.pathname = `/${locale}${pathname === "/" ? "" : pathname}`;
   const response = NextResponse.redirect(url, status);
-  response.cookies.set(LOCALE_COOKIE.name, locale, {
+  response.cookies.set(LOCALE_COOKIE.name, wanted, {
     path: "/",
     maxAge: LOCALE_COOKIE.maxAge,
     sameSite: "lax",
@@ -57,6 +68,7 @@ export function proxy(request: NextRequest) {
 }
 
 // Paths that already start with /mk or /en are skipped: the proxy would only return, but every call bills CPU.
+// Paths under /el are not skipped: those without a Greek version have to be sent to the English page.
 export const config = {
   matcher: [
     "/((?!mk(?:/|$)|en(?:/|$)|_next|api|get-app|favicon.ico|sitemap.xml|robots.txt|manifest.webmanifest|screens|.*\\.(?:svg|png|jpg|jpeg|gif|webp|avif|ico|txt|xml)).*)",

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import type { Locale } from "@/lib/i18n";
+import { localPath } from "@/lib/greek-pages";
 import type { BlogCard, EventCard, ListingCard, PromotionCard } from "@/lib/content";
 import { dayMonth, eventTime, eventWhen } from "@/lib/dates";
 import { imageUrl } from "@/lib/seo";
@@ -119,7 +120,7 @@ export function PlaceTile({ listing, lang, line = "category", badge, priority, r
   const kind = listing.category?.name ?? street(listing.address);
   return (
     <Tile
-      href={`/${lang}/mesta/${listing.slug}`}
+      href={localPath(lang, `/mesta/${listing.slug}`)}
       img={imageUrl(listing.image ?? listing.thumbnailImage)}
       icon={categoryIcon(listing.category?.slug ?? "")}
       alt={listing.title}
@@ -134,7 +135,7 @@ export function PlaceTile({ listing, lang, line = "category", badge, priority, r
 }
 
 /** "до 31 декември": the last day, short enough for one line of a tile. */
-const until = (day: Date, lang: Locale) => `${lang === "mk" ? "до" : "until"} ${dayMonth(day, lang)}`;
+const until = (day: Date, lang: Locale) => `${lang === "mk" ? "до" : "until"} ${dayMonth(day, lang)}`; // events and deals have no Greek pages
 
 /** The venue, unless the title already says it ("Astra Band во De Facto"). */
 function venueLine(event: EventCard): string | null {
@@ -155,7 +156,7 @@ export function EventTile({ event, lang, poster = false, dated = true, late = fa
   const [day, month] = date ? dayMonth(date.date, lang).split(" ") : [];
   return (
     <Tile
-      href={`/${lang}/nastani/${event.slug}`}
+      href={localPath(lang, `/nastani/${event.slug}`)}
       img={imageUrl(event.image ?? event.thumbnailImage)}
       icon={CalendarIcon}
       alt={event.title}
@@ -179,7 +180,7 @@ export function PromoTile({ promo, lang, sizes, row }: { promo: PromotionCard; l
   const t = ui(lang);
   return (
     <Tile
-      href={`/${lang}/promocii/${promo.slug}`}
+      href={localPath(lang, `/promocii/${promo.slug}`)}
       img={imageUrl(promo.image ?? promo.thumbnailImage)}
       icon={TagIcon}
       alt={promo.title}
@@ -216,7 +217,7 @@ export function GuideList({ children, few = false, count = 0 }: { children: Reac
 export function GuideTile({ post, lang, row = false, sizes = "(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw" }: { post: BlogCard; lang: Locale; row?: boolean; sizes?: string }) {
   const img = imageUrl(post.image ?? post.thumbnailImage);
   return (
-    <Link href={`/${lang}/blog/${post.slug}`} className={`group flex h-full flex-col gap-3 ${row ? "max-sm:flex-row max-sm:items-center max-sm:gap-4 max-sm:py-3" : ""}`}>
+    <Link href={localPath(lang, `/blog/${post.slug}`)} className={`group flex h-full flex-col gap-3 ${row ? "max-sm:flex-row max-sm:items-center max-sm:gap-4 max-sm:py-3" : ""}`}>
       <span className={`relative block aspect-square overflow-hidden rounded-card bg-surface-2 md:aspect-[4/3] ${row ? "max-sm:w-24 max-sm:shrink-0 max-sm:rounded-thumb" : ""}`}>
         {img ? <Image src={img} alt={post.title} fill sizes={sizes} className="object-cover transition-transform duration-500 ease-out group-hover:scale-105" /> : <NoPicture icon={BookIcon} />}
       </span>
@@ -249,7 +250,7 @@ export function PlaceRow({ listing, lang, opens }: { listing: ListingCard; lang:
   const where = street(listing.address) || listing.category?.name;
   return (
     <Row
-      href={`/${lang}/mesta/${listing.slug}`}
+      href={localPath(lang, `/mesta/${listing.slug}`)}
       img={imageUrl(listing.thumbnailImage ?? listing.image)}
       icon={categoryIcon(listing.category?.slug ?? "")}
       title={listing.title}
@@ -266,7 +267,7 @@ export function EventRow({ event, lang, dated = false }: { event: EventCard; lan
   const when = !date ? event.dateTime : date.end ? (event.running || dated ? until(date.end, lang) : eventWhen(date, lang)) : dated ? dayMonth(date.date, lang) : eventTime(date);
   return (
     <Row
-      href={`/${lang}/nastani/${event.slug}`}
+      href={localPath(lang, `/nastani/${event.slug}`)}
       img={imageUrl(event.thumbnailImage ?? event.image)}
       icon={CalendarIcon}
       tall

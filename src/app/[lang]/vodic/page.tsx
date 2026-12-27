@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { isLocale } from "@/lib/i18n";
+import { isFullLocale } from "@/lib/i18n";
 import { getAllBlogPosts, getAllListings, getBlogPostBySlug, getListingCategories } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
 import { faqJsonLd } from "@/lib/schema";
@@ -28,14 +28,14 @@ const SPOT: Record<string, string> = {
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;
-  if (!isLocale(lang)) return {};
+  if (!isFullLocale(lang)) return {};
   const g = guideCopy(lang);
   return pageMetadata({ lang, path: "/vodic", title: g.metaTitle, description: g.metaDescription, image: "/city/biblioteka.webp" });
 }
 
 export default async function VisitorGuide({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
-  if (!isLocale(lang)) notFound();
+  if (!isFullLocale(lang)) notFound();
   const g = guideCopy(lang);
 
   const [border, travel, sights, posts, listings, categories] = await Promise.all([

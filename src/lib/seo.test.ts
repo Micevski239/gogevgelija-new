@@ -23,7 +23,7 @@ describe("pageMetadata", () => {
     expect(pageMetadata({ lang: "mk", path: "", ...base })).toEqual({
       title: "Наслов",
       description: "Опис на страницата.",
-      alternates: { canonical: `${S}/mk`, languages: { mk: `${S}/mk`, en: `${S}/en`, "x-default": `${S}/en` } },
+      alternates: { canonical: `${S}/mk`, languages: { mk: `${S}/mk`, en: `${S}/en`, el: `${S}/el`, "x-default": `${S}/en` } },
       robots: undefined,
       openGraph: {
         type: "website",
@@ -32,7 +32,7 @@ describe("pageMetadata", () => {
         description: "Опис на страницата.",
         url: `${S}/mk`,
         locale: "mk_MK",
-        alternateLocale: ["en_US"],
+        alternateLocale: ["en_US", "el_GR"],
         images: [{ url: "/hero.webp", alt: "Наслов" }],
       },
       twitter: { card: "summary_large_image", title: "Наслов", description: "Опис на страницата.", images: ["/hero.webp"] },
@@ -43,9 +43,9 @@ describe("pageMetadata", () => {
     const m = pageMetadata({ lang: "en", path: "/mesta", title: "Places", description: "All places.", image: "https://cdn.example/a.webp" });
     expect(m.alternates).toEqual({
       canonical: `${S}/en/mesta`,
-      languages: { mk: `${S}/mk/mesta`, en: `${S}/en/mesta`, "x-default": `${S}/en/mesta` },
+      languages: { mk: `${S}/mk/mesta`, en: `${S}/en/mesta`, el: `${S}/el/mesta`, "x-default": `${S}/en/mesta` },
     });
-    expect(Object.keys((m.alternates as { languages: object }).languages)).toEqual(["mk", "en", "x-default"]);
+    expect(Object.keys((m.alternates as { languages: object }).languages)).toEqual(["mk", "en", "el", "x-default"]);
     expect(m.openGraph).toEqual({
       type: "website",
       siteName: "GoGevgelija",
@@ -53,7 +53,7 @@ describe("pageMetadata", () => {
       description: "All places.",
       url: `${S}/en/mesta`,
       locale: "en_US",
-      alternateLocale: ["mk_MK"],
+      alternateLocale: ["mk_MK", "el_GR"],
       images: [{ url: "https://cdn.example/a.webp", alt: "Places" }],
     });
     expect(Object.keys(m)).toEqual(["title", "description", "alternates", "robots", "openGraph", "twitter"]);
@@ -63,9 +63,18 @@ describe("pageMetadata", () => {
     const m = pageMetadata({ lang: "mk", path: "/mesta", ...base });
     expect(m.alternates).toEqual({
       canonical: `${S}/mk/mesta`,
-      languages: { mk: `${S}/mk/mesta`, en: `${S}/en/mesta`, "x-default": `${S}/en/mesta` },
+      languages: { mk: `${S}/mk/mesta`, en: `${S}/en/mesta`, el: `${S}/el/mesta`, "x-default": `${S}/en/mesta` },
     });
     expect((m.openGraph as { url: string }).url).toBe(`${S}/mk/mesta`);
+  });
+
+  it("a Greek page is its own canonical; a page without Greek names only two languages", () => {
+    const m = pageMetadata({ lang: "el", path: "/mesta", ...base });
+    expect((m.alternates as { canonical: string }).canonical).toBe(`${S}/el/mesta`);
+    expect((m.openGraph as { locale: string }).locale).toBe("el_GR");
+    const n = pageMetadata({ lang: "en", path: "/nastani", ...base });
+    expect(Object.keys((n.alternates as { languages: object }).languages)).toEqual(["mk", "en", "x-default"]);
+    expect((n.openGraph as { alternateLocale: string[] }).alternateLocale).toEqual(["mk_MK"]);
   });
 
   it("en home", () => {

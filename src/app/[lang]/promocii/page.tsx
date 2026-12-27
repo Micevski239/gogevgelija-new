@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { isLocale } from "@/lib/i18n";
+import { isFullLocale } from "@/lib/i18n";
 import { getAllPromotions } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
 import { ui } from "@/lib/ui";
@@ -13,7 +13,7 @@ export const revalidate = 3600;
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;
-  if (!isLocale(lang)) return {};
+  if (!isFullLocale(lang)) return {};
   const active = (await getAllPromotions(lang)).filter((p) => !p.expired);
   const mk = lang === "mk";
   return pageMetadata({
@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
 
 export default async function PromotionsPage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
-  if (!isLocale(lang)) notFound();
+  if (!isFullLocale(lang)) notFound();
   const t = ui(lang);
   const mk = lang === "mk";
   const promos = await getAllPromotions(lang);

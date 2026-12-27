@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { locales, type Locale } from "./i18n";
+import { pageLocales } from "./greek-pages";
 import { SITE_NAME, SITE_URL } from "./site";
 
 export function imageUrl(key: string | null | undefined): string | undefined {
@@ -27,10 +28,10 @@ export function pageUrl(lang: Locale, path: string): string {
   return `${SITE_URL}/${lang}${path}`;
 }
 
-/** hreflang map for a page: every locale, then x-default (the English version). */
+/** hreflang map for a page: every language it exists in (Greek only where it is published), then x-default (the English version). */
 export function languageAlternates(path: string): Record<string, string> {
   const languages: Record<string, string> = {};
-  for (const l of locales) languages[l] = pageUrl(l, path);
+  for (const l of pageLocales(path, locales)) languages[l] = pageUrl(l, path);
   languages["x-default"] = pageUrl("en", path);
   return languages;
 }
@@ -47,7 +48,7 @@ export function clip(text: string, max = 158): string {
   return `${cut.slice(0, Math.max(cut.lastIndexOf(" "), max - 20)).replace(/[,.;:\s]+$/, "")}…`;
 }
 
-const OG_LOCALE: Record<Locale, string> = { en: "en_US", mk: "mk_MK" };
+const OG_LOCALE: Record<Locale, string> = { en: "en_US", mk: "mk_MK", el: "el_GR" };
 
 export function pageMetadata(opts: {
   lang: Locale;
@@ -75,7 +76,7 @@ export function pageMetadata(opts: {
       description: clip(description, 200),
       url: pageUrl(lang, path),
       locale: OG_LOCALE[lang],
-      alternateLocale: locales.filter((l) => l !== lang).map((l) => OG_LOCALE[l]),
+      alternateLocale: pageLocales(path, locales).filter((l) => l !== lang).map((l) => OG_LOCALE[l]),
       images,
     },
     twitter: { card: "summary_large_image", title, description: clip(description, 200), images: [image] },

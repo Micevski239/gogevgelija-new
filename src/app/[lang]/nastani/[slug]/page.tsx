@@ -1,6 +1,6 @@
 import { notFound, permanentRedirect } from "next/navigation";
 import type { Metadata } from "next";
-import { isLocale } from "@/lib/i18n";
+import { isFullLocale } from "@/lib/i18n";
 import { getAllEvents, getEventBySlug } from "@/lib/content";
 import { imageUrl, pageMetadata, withoutGluedDigit } from "@/lib/seo";
 import { eventJsonLd } from "@/lib/schema";
@@ -29,7 +29,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string; slug: string }> }): Promise<Metadata> {
   const { lang, slug } = await params;
-  if (!isLocale(lang)) return {};
+  if (!isFullLocale(lang)) return {};
   const e = await getEventBySlug(slug, lang);
   if (!e) return {};
   const mk = lang === "mk";
@@ -54,7 +54,7 @@ function calendarUrl(title: string, date: ParsedEventDate, details: string, loca
 
 export default async function EventPage({ params }: { params: Promise<{ lang: string; slug: string }> }) {
   const { lang, slug } = await params;
-  if (!isLocale(lang)) notFound();
+  if (!isFullLocale(lang)) notFound();
   const [event, all] = await Promise.all([getEventBySlug(slug, lang), getAllEvents(lang)]);
   if (!event) {
     const real = withoutGluedDigit(slug);

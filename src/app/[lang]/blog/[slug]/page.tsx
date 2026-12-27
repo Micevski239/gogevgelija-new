@@ -2,6 +2,7 @@ import Image from "next/image";
 import { notFound, permanentRedirect } from "next/navigation";
 import type { Metadata } from "next";
 import { isLocale } from "@/lib/i18n";
+import { hasGreek, localPath } from "@/lib/greek-pages";
 import { getAllBlogPosts, getBlogPostBySlug } from "@/lib/content";
 import { imageUrl, pageMetadata, withoutGluedDigit, rotated } from "@/lib/seo";
 import { articleJsonLd, faqJsonLd } from "@/lib/schema";
@@ -25,7 +26,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string; slug: string }> }): Promise<Metadata> {
   const { lang, slug } = await params;
-  if (!isLocale(lang)) return {};
+  if (!isLocale(lang) || (lang === "el" && !hasGreek(`/blog/${slug}`))) return {};
   const post = await getBlogPostBySlug(slug, lang);
   if (!post) return {};
   const meta = pageMetadata({ lang, path: `/blog/${post.slug}`, title: post.title, description: post.subtitle || post.content, image: imageUrl(post.image), type: "article" });
@@ -43,14 +44,19 @@ function Paragraphs({ text }: { text: string }) {
 export default async function BlogPostPage({ params }: { params: Promise<{ lang: string; slug: string }> }) {
   const { lang, slug } = await params;
   if (!isLocale(lang)) notFound();
+  if (lang === "el" && !hasGreek(`/blog/${slug}`)) notFound();
   const [post, all] = await Promise.all([getBlogPostBySlug(slug, lang), getAllBlogPosts(lang)]);
   if (!post) {
     const real = withoutGluedDigit(slug);
-    if (real && (await getBlogPostBySlug(real, lang))) permanentRedirect(`/${lang}/blog/${real}`);
+    if (real && (await getBlogPostBySlug(real, lang))) permanentRedirect(localPath(lang, `/blog/${real}`));
     notFound();
   }
   const t = ui(lang);
-  const mk = lang === "mk";
+  const c = {
+    mk: { updated: "ажурирано", places: "Места од овој водич", more: "Други водичи", app: "Гевгелија во твојот телефон", appBody: "Места, настани и попусти, со работно време и насоки." },
+    en: { updated: "updated", places: "Places in this guide", more: "More guides", app: "Gevgelija on your phone", appBody: "Places, events and deals, with opening hours and directions." },
+    el: { updated: "ενημερώθηκε στις", places: "Μέρη σε αυτόν τον οδηγό", more: "Περισσότεροι οδηγοί", app: "Η Γευγελή στο κινητό σας", appBody: "Μέρη, εκδηλώσεις και προσφορές, με ωράρια και οδηγίες διαδρομής." },
+  }[lang];
   const hero = imageUrl(post.image);
   // Question-titled sections are already visible on the page, so they can be marked up as FAQ.
   const faqs = sectionFaqs(post.sections);
@@ -60,7 +66,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ lang:
   const RELATED_MAX = 4;
   const facts = [
     post.author,
-    updated ? `${mk ? "ажурирано" : "updated"} ${formatDate(updated, lang)}` : formatDate(post.createdAt, lang),
+    updated ? `${c.updated} ${formatDate(updated, lang)}` : formatDate(post.createdAt, lang),
     t.readMin(post.readTimeMinutes),
   ].filter(Boolean).join(", ");
   const body = `prose-content ${READING} text-foreground/90`;
@@ -105,21 +111,21 @@ export default async function BlogPostPage({ params }: { params: Promise<{ lang:
         </Container>
 
         {post.listings.length > 0 && (
-          <Section title={mk ? "Места од овој водич" : "Places in this guide"}>
+          <Section title={c.places}>
             <TileGrid count={post.listings.length} phone="row">{post.listings.map((l) => <li key={l.id}><PlaceTile small listing={l} lang={lang} /></li>)}</TileGrid>
           </Section>
         )}
       </article>
 
       {related.length > 0 && (
-        <Section title={mk ? "Други водичи" : "More guides"} href={related.length > RELATED_MAX ? `/${lang}/blog` : undefined} linkLabel={t.seeAll}>
+        <Section title={c.more} href={related.length > RELATED_MAX ? localPath(lang, "/blog") : undefined} linkLabel={t.seeAll}>
           <GuideList few>{related.slice(0, RELATED_MAX).map((p) => <li key={p.id}><GuideTile post={p} lang={lang} row /></li>)}</GuideList>
         </Section>
       )}
 
       <AppStrip
-        title={mk ? "Гевгелија во твојот телефон" : "Gevgelija on your phone"}
-        body={mk ? "Места, настани и попусти, со работно време и насоки." : "Places, events and deals, with opening hours and directions."}
+        title={c.app}
+        body={c.appBody}
       />
     </main>
   );

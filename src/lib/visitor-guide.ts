@@ -1,4 +1,4 @@
-import type { Locale } from "./i18n";
+import { full, type Locale } from "./i18n";
 
 /** The three blog posts the visitor guide is built from (slugs are the same in both languages). */
 export const GUIDE_SLUGS = {
@@ -25,6 +25,7 @@ export function twoParts(text: string, max = 170): { text: string; rest: string 
 }
 
 export function placesCount(n: number, lang: Locale): string {
+  if (lang === "el") return n === 1 ? "1 μέρος" : `${n} μέρη`;
   if (lang === "en") return n === 1 ? "1 place" : `${n} places`;
   return n === 1 ? "1 место" : `${n} места`;
 }
@@ -101,6 +102,7 @@ const en: typeof mk = {
   seeGuides: (n: number) => `All guides (${n})`,
 };
 
+/** The visitor guide page has no Greek version, so there is no Greek copy for it. */
 export function guideCopy(lang: Locale) {
-  return lang === "mk" ? mk : en;
+  return full(lang) === "mk" ? mk : en;
 }

@@ -18,14 +18,14 @@ export function TodayHours({ hours, open, lang }: { hours: WeekHours; open: Open
   if (open?.manual != null && open.manual !== byHours.open) return null;
   // Still open from last night: the badge says until when, and the new day's hours beside it would say something else.
   if (open && byHours.open && byHours.until !== byHours.today!.closes) return null;
-  const mk = lang === "mk";
+  const word = { mk: { closed: "Денес затворено", today: "Денес" }, en: { closed: "Closed today", today: "Today" }, el: { closed: "Κλειστά σήμερα", today: "Σήμερα" } }[lang];
   const next = open && open.manual == null && !byHours.open ? nextOpening(hours, at) : null;
   const today = byHours.today!;
   return (
     <span className="text-base font-medium tabular-nums">
       {next ? opensText(next, lang)
-        : today.closed ? (mk ? "Денес затворено" : "Closed today")
-        : <><span className="font-normal text-muted">{mk ? "Денес" : "Today"}</span> {byHours.allDay ? homeCopy(lang).allDay : `${today.opens} - ${today.closes}`}</>}
+        : today.closed ? word.closed
+        : <><span className="font-normal text-muted">{word.today}</span> {byHours.allDay ? homeCopy(lang).allDay : `${today.opens} - ${today.closes}`}</>}
     </span>
   );
 }

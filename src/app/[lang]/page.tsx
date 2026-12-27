@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { isLocale } from "@/lib/i18n";
+import { localPath } from "@/lib/greek-pages";
 import { getAllBlogPosts, getAllEvents, getAllPromotions, getListingCategories } from "@/lib/content";
 import { wantedFirst } from "@/lib/category-order";
 import { GUIDE_SLUGS } from "@/lib/visitor-guide";
@@ -38,21 +39,23 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
   ]);
   // The three visitor guides first, then the newest other posts, three in all.
   const guideOrder: string[] = [GUIDE_SLUGS.travel, GUIDE_SLUGS.border, GUIDE_SLUGS.sights];
-  const guides = [
+  // Greek has its own three guides, already in their order.
+  const guides = lang === "el" ? posts.slice(0, 3) : [
     ...guideOrder.flatMap((s) => posts.filter((p) => p.slug === s)),
     ...posts.filter((p) => !guideOrder.includes(p.slug)),
   ].slice(0, 3);
   const counts = Object.fromEntries(categories.map((cat) => [cat.slug, cat.listingCount]));
 
-  const rowPrev = lang === "mk" ? "Претходни" : "Previous";
-  const rowNext = lang === "mk" ? "Следни" : "Next";
-  const upcoming = events.filter((e) => !e.past);
-  const activePromos = promotions.filter((p) => !p.expired);
+  const rowPrev = { mk: "Претходни", en: "Previous", el: "Προηγούμενα" }[lang];
+  const rowNext = { mk: "Следни", en: "Next", el: "Επόμενα" }[lang];
+  // Events and deals have no Greek texts, so the Greek home page leaves both rows out.
+  const upcoming = lang === "el" ? [] : events.filter((e) => !e.past);
+  const activePromos = lang === "el" ? [] : promotions.filter((p) => !p.expired);
   const heroChips = wantedFirst(categories).slice(0, 5);
 
   // Every category is already on the page, so its button leads to all places instead of repeating "see all".
   const placesTotal = categories.reduce((n, cat) => n + cat.ownCount, 0);
-  const allPlacesLabel = lang === "mk" ? `Сите места (${placesTotal})` : `All places (${placesTotal})`;
+  const allPlacesLabel = { mk: `Сите места (${placesTotal})`, en: `All places (${placesTotal})`, el: `Όλα τα μέρη (${placesTotal})` }[lang];
   // "See all" only when the row cannot show everything.
   const ROW_MAX = 12;
   const moreEvents = upcoming.length > ROW_MAX;
@@ -68,7 +71,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
       <HomeHero lang={lang} chips={heroChips} />
 
       <Reveal>
-      <Section title={c.categoriesShort} href={`/${lang}/mesta`} linkLabel={allPlacesLabel}>
+      <Section title={c.categoriesShort} href={localPath(lang, "/mesta")} linkLabel={allPlacesLabel}>
         <CategoryTiles lang={lang} categories={categories} />
       </Section>
       </Reveal>
@@ -78,16 +81,16 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
         <Container as="section" className={`grid gap-14 md:gap-24 ${both ? "lg:grid-cols-2 lg:gap-x-14 xl:gap-x-28" : "mx-auto max-w-3xl"}`}>
           {upcoming.length > 0 && (
             <div className="flex min-w-0 flex-col gap-5 md:gap-10">
-              <SectionHeading title={c.upcomingTitle} href={moreEvents ? `/${lang}/nastani` : undefined} linkLabel={t.seeAll} />
-              <ScrollRow half={both} toEnd={upcoming.map((e) => e.running)} label={c.upcomingTitle} prevLabel={rowPrev} nextLabel={rowNext} footer={moreEvents ? <SeeAllLink href={`/${lang}/nastani`} label={t.seeAll} /> : undefined}>
+              <SectionHeading title={c.upcomingTitle} href={moreEvents ? localPath(lang, "/nastani") : undefined} linkLabel={t.seeAll} />
+              <ScrollRow half={both} toEnd={upcoming.map((e) => e.running)} label={c.upcomingTitle} prevLabel={rowPrev} nextLabel={rowNext} footer={moreEvents ? <SeeAllLink href={localPath(lang, "/nastani")} label={t.seeAll} /> : undefined}>
                 {upcoming.slice(0, ROW_MAX).map((e) => <EventTile key={e.id} event={e} lang={lang} sizes={rowSizes} />)}
               </ScrollRow>
             </div>
           )}
           {activePromos.length > 0 && (
             <div className="flex min-w-0 flex-col gap-5 md:gap-10">
-              <SectionHeading title={c.dealsTitle} href={moreDeals ? `/${lang}/promocii` : undefined} linkLabel={t.seeAll} />
-              <ScrollRow half={both} label={c.dealsTitle} prevLabel={rowPrev} nextLabel={rowNext} footer={moreDeals ? <SeeAllLink href={`/${lang}/promocii`} label={t.seeAll} /> : undefined}>
+              <SectionHeading title={c.dealsTitle} href={moreDeals ? localPath(lang, "/promocii") : undefined} linkLabel={t.seeAll} />
+              <ScrollRow half={both} label={c.dealsTitle} prevLabel={rowPrev} nextLabel={rowNext} footer={moreDeals ? <SeeAllLink href={localPath(lang, "/promocii")} label={t.seeAll} /> : undefined}>
                 {activePromos.slice(0, ROW_MAX).map((p) => <PromoTile key={p.id} promo={p} lang={lang} sizes={rowSizes} />)}
               </ScrollRow>
             </div>

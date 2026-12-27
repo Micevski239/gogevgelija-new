@@ -106,20 +106,23 @@ export function isPast(parsed: ParsedEventDate | null, now = new Date()): boolea
 const MK_DAYS: Record<string, string> = { Monday: "понеделник", Tuesday: "вторник", Wednesday: "среда", Thursday: "четврток", Friday: "петок", Saturday: "сабота", Sunday: "недела" };
 const MK_MONTHS: Record<string, string> = { January: "јануари", February: "февруари", March: "март", April: "април", May: "мај", June: "јуни", July: "јули", August: "август", September: "септември", October: "октомври", November: "ноември", December: "декември" };
 
-function dayParts(at: Date, lang: "en" | "mk") {
+/** Events have no Greek pages, so there are no Greek day and month names here: Greek reads as English. */
+type Lang = "en" | "mk" | "el";
+
+function dayParts(at: Date, lang: Lang) {
   const f = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-GB", { timeZone: TIME_ZONE, ...o }).format(at);
   const [weekday, day, month] = [f({ weekday: "long" }), f({ day: "numeric" }), f({ month: "long" })];
   return lang === "mk" ? { weekday: MK_DAYS[weekday], day, month: MK_MONTHS[month] } : { weekday, day, month };
 }
 
 /** "28 декември" */
-export function dayMonth(at: Date, lang: "en" | "mk"): string {
+export function dayMonth(at: Date, lang: Lang): string {
   const d = dayParts(at, lang);
   return `${d.day} ${d.month}`;
 }
 
 /** "понеделник" */
-export function weekday(at: Date, lang: "en" | "mk"): string {
+export function weekday(at: Date, lang: Lang): string {
   return dayParts(at, lang).weekday;
 }
 
@@ -129,7 +132,7 @@ export function eventTime(parsed: ParsedEventDate): string | null {
 }
 
 /** The whole date in words: "понеделник, 28 декември, 21:00", or "12 - 27 декември" for several days. */
-export function eventWhen(parsed: ParsedEventDate, lang: "en" | "mk"): string {
+export function eventWhen(parsed: ParsedEventDate, lang: Lang): string {
   if (parsed.end) {
     const [a, b] = [dayParts(parsed.date, lang), dayParts(parsed.end, lang)];
     return a.month === b.month ? `${a.day} - ${b.day} ${b.month}` : `${a.day} ${a.month} - ${b.day} ${b.month}`;

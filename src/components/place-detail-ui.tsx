@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Locale } from "@/lib/i18n";
+import { localPath } from "@/lib/greek-pages";
 import type { EventCard, ListingDetail } from "@/lib/content";
 import { eventTime, pastAfter } from "@/lib/dates";
 import { ui } from "@/lib/ui";
@@ -13,6 +14,20 @@ import { SECTION_TITLE } from "./type";
 
 /** Copy used only on the place page. */
 export function placeCopy(lang: Locale) {
+  // A Greek sentence about a place would need the gender of its name, so the Greek texts do not put the name in one.
+  if (lang === "el") {
+    return {
+      contact: "Επικοινωνία",
+      menu: "Μενού και τιμές",
+      currency: "MKD",
+      fullMenu: "Ολόκληρο το μενού",
+      amenities: "Παροχές",
+      about: (name: string) => `${name}: περιγραφή`,
+      city: "1480 Gevgelija",
+      tonight: (time: string | null) => `Σήμερα${time ? `, ${time}` : ""}`,
+      appBody: () => "Αποθηκεύστε αυτό το μέρος στην εφαρμογή και μάθετε πρώτοι για τις νέες προσφορές και εκδηλώσεις του.",
+    };
+  }
   const mk = lang === "mk";
   return {
     contact: mk ? "Контакт" : "Contact",
@@ -94,7 +109,7 @@ export function PlaceInfoCard({ listing, events, lang, wide }: { listing: Listin
           )}
           {tonight.map((e) => (
             <WhileToday key={e.id} date={e.date!.date} until={pastAfter(e.date)}>
-              <Link href={`/${lang}/nastani/${e.slug}`} className="-my-2.5 flex items-start gap-3 py-2.5 font-medium transition hover:text-accent xl:hidden">
+              <Link href={localPath(lang, `/nastani/${e.slug}`)} className="-my-2.5 flex items-start gap-3 py-2.5 font-medium transition hover:text-accent xl:hidden">
                 <CalendarIcon size={20} className="mt-0.5 shrink-0 text-accent" />
                 <span className="min-w-0">{c.tonight(eventTime(e.date!))}: {e.title}</span>
               </Link>

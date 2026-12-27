@@ -106,7 +106,58 @@ const en: Copy = {
   breadcrumbHome: "Home",
 };
 
-const copy: Record<Locale, Copy> = { mk, en };
+const el: Copy = {
+  nav: { places: "Μέρη", events: "Εκδηλώσεις", promotions: "Προσφορές", openNow: "Ανοιχτά τώρα", guides: "Οδηγοί", business: "Για επιχειρήσεις" },
+  menu: "Μενού",
+  close: "Κλείσιμο",
+  language: "Γλώσσα",
+  home: "Αρχική",
+  searchLabel: "Αναζήτηση",
+  searchPlaceholder: "Τι ψάχνετε;",
+  search: "Αναζήτηση",
+  open: "Ανοιχτό",
+  closed: "Κλειστό",
+  openUntil: (t: string) => `Ανοιχτό έως ${t}`,
+  openAllDay: "Ανοιχτό 24 ώρες",
+  featured: "Προτεινόμενο",
+  seeAll: "Δείτε όλα",
+  seeAllPlaces: "Όλα τα μέρη",
+  directions: "Οδηγίες",
+  call: "Κλήση",
+  website: "Ιστοσελίδα",
+  save: "Αποθήκευση στην εφαρμογή",
+  hours: "Ωράριο",
+  today: "σήμερα",
+  address: "Διεύθυνση",
+  phone: "Τηλέφωνο",
+  eventsHere: "Εκδηλώσεις εδώ",
+  promotionsHere: "Προσφορές εδώ",
+  guidesHere: "Οδηγοί που αναφέρουν αυτό το μέρος",
+  joined: (n: number) => (n === 1 ? "1 συμμετοχή" : `${n} συμμετοχές`),
+  entry: "Είσοδος",
+  ageLimit: "Ηλικία",
+  expired: "Έληξε",
+  code: "Κωδικός",
+  addToCalendar: "Προσθήκη στο ημερολόγιο",
+  whereAt: "Πού",
+  readMin: (n: number) => (n === 1 ? "1 λεπτό ανάγνωσης" : `${n} λεπτά ανάγνωσης`),
+  pastEvents: "Προηγούμενες εκδηλώσεις",
+  activePromos: "Ενεργές προσφορές",
+  expiredPromos: "Προσφορές που έληξαν",
+  partnerTitle: "Έχετε επιχείρηση στη Γευγελή;",
+  partnerBody: "Εμφανιστείτε πρώτοι στην κατηγορία σας: στον ιστότοπο, στην εφαρμογή και στο Instagram.",
+  partnerCta: "Γίνετε συνεργάτης",
+  footerBlurb: "Τοπικός οδηγός για τη Γευγελή: μέρη, εκδηλώσεις, προσφορές και τουρισμός.",
+  footerPlaces: "Μέρη",
+  footerCity: "Γευγελή",
+  borderCams: "Ζωντανές κάμερες συνόρων",
+  contact: "Επικοινωνία",
+  privacy: "Απόρρητο",
+  rights: "Με επιφύλαξη παντός δικαιώματος.",
+  breadcrumbHome: "Αρχική",
+};
+
+const copy: Record<Locale, Copy> = { mk, en, el };
 
 export function ui(lang: Locale): Copy {
   return copy[lang];
@@ -115,5 +166,5 @@ export function ui(lang: Locale): Copy {
 /** "1 March 2027" style date in the page language. */
 export function formatDate(iso: string, lang: Locale): string {
   const d = new Date(iso.length === 10 ? `${iso}T12:00:00` : iso);
-  return new Intl.DateTimeFormat(lang === "mk" ? "mk-MK" : "en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: TIME_ZONE }).format(d);
+  return new Intl.DateTimeFormat({ mk: "mk-MK", en: "en-GB", el: "el-GR" }[lang], { day: "numeric", month: "long", year: "numeric", timeZone: TIME_ZONE }).format(d);
 }

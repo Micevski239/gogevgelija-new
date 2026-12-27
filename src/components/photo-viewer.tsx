@@ -2,11 +2,13 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
+import type { Locale } from "@/lib/i18n";
 import { ArrowIcon, CloseIcon } from "./icons";
 
 const LABELS = {
   mk: { open: "Отвори фотографија", close: "Затвори", prev: "Претходна", next: "Следна", of: (i: number, n: number) => `${i} од ${n}` },
   en: { open: "Open photo", close: "Close", prev: "Previous", next: "Next", of: (i: number, n: number) => `${i} of ${n}` },
+  el: { open: "Άνοιγμα φωτογραφίας", close: "Κλείσιμο", prev: "Προηγούμενη", next: "Επόμενη", of: (i: number, n: number) => `${i} από ${n}` },
 };
 
 export interface PhotoViewerHandle {
@@ -14,7 +16,7 @@ export interface PhotoViewerHandle {
 }
 
 /** Photos over the whole screen (native <dialog>, so focus, Esc and the backdrop behave). Arrow keys and swipes move between them. */
-export default function PhotoViewer({ images, title, lang, ref }: { images: string[]; title: string; lang: "mk" | "en"; ref: React.Ref<PhotoViewerHandle> }) {
+export default function PhotoViewer({ images, title, lang, ref }: { images: string[]; title: string; lang: Locale; ref: React.Ref<PhotoViewerHandle> }) {
   const t = LABELS[lang];
   const dialog = useRef<HTMLDialogElement>(null);
   const [index, setIndex] = useState(0);
@@ -93,7 +95,7 @@ export default function PhotoViewer({ images, title, lang, ref }: { images: stri
 }
 
 /** Lies over a picture on a phone and a tablet, where it is small: a tap shows it over the whole screen. */
-export function OpenPhoto({ src, title, lang }: { src: string; title: string; lang: "mk" | "en" }) {
+export function OpenPhoto({ src, title, lang }: { src: string; title: string; lang: Locale }) {
   const viewer = useRef<PhotoViewerHandle>(null);
   return (
     <>

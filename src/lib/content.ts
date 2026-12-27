@@ -16,10 +16,17 @@ import { isExpired, isPast, parseEventDate, skopjeDateKey, tomorrowKey, type Par
 import { SITE_URL } from "./site";
 import { fillerPlan } from "./fillers";
 import { rotated } from "./seo";
+import { GREEK_GUIDES } from "./greek-pages";
+import { GREEK_AUTHOR, GREEK_CATEGORY_NAMES, GREEK_GUIDE_TEXTS, GREEK_MENU_HEADINGS, GREEK_MENU_ITEMS, GREEK_PLACE_TEXTS } from "./greek-content";
 
 function pick(en: string | null | undefined, mk: string | null | undefined, lang: Locale): string {
   if (lang === "mk" && mk && mk.trim() !== "") return mk;
   return en ?? "";
+}
+
+/** A category's name; the Greek ones are in greek-content.ts. */
+function categoryName(c: { slug?: string | null; name_en: string; name_mk: string }, lang: Locale): string {
+  return (lang === "el" && c.slug && GREEK_CATEGORY_NAMES[c.slug]) || pick(c.name_en, c.name_mk, lang);
 }
 
 function pickArray<T>(en: T[] | null | undefined, mk: T[] | null | undefined, lang: Locale): T[] {
@@ -215,7 +222,7 @@ export interface BlogDetail extends BlogCard {
 type CategoryRow = { id: number; slug: string | null; name_en: string; name_mk: string; image: string | null; applies_to: Category["appliesTo"] };
 
 function toCategory(c: CategoryRow, lang: Locale): Category {
-  return { id: c.id, slug: c.slug ?? String(c.id), name: pick(c.name_en, c.name_mk, lang), image: c.image, appliesTo: c.applies_to };
+  return { id: c.id, slug: c.slug ?? String(c.id), name: categoryName(c, lang), image: c.image, appliesTo: c.applies_to };
 }
 
 export async function getCategories(lang: Locale): Promise<Category[]> {
@@ -293,8 +300,9 @@ function toListingCard(l: Row, lang: Locale): ListingCard {
     image: l.image,
     thumbnailImage: l.thumbnail_image,
     blurhash: l.blurhash,
-    category: cat?.slug ? { id: cat.id, slug: cat.slug, name: pick(cat.name_en, cat.name_mk, lang) } : null,
-    tags: pickArray<string>(l.tags_en, l.tags_mk, lang),
+    category: cat?.slug ? { id: cat.id, slug: cat.slug, name: categoryName(cat, lang) } : null,
+    // Greek: the place's Greek tags, and none for a place that has no Greek text, so that no English stands in a Greek sentence.
+    tags: lang === "el" ? GREEK_PLACE_TEXTS[l.slug]?.tags ?? [] : pickArray<string>(l.tags_en, l.tags_mk, lang),
     featured: Boolean(l.featured),
     trending: Boolean(l.trending),
     hours,
@@ -353,6 +361,14 @@ function toMenu(raw: unknown): MenuSection[] {
     .filter((s) => s.items.length > 0);
 }
 
+/** The price list on a Greek page: Greek headings, and Greek names for the dishes and drinks that have one. */
+function greekMenu(menu: MenuSection[]): MenuSection[] {
+  return menu.map((s) => ({
+    heading: GREEK_MENU_HEADINGS[s.heading.trim()] ?? s.heading,
+    items: s.items.map((i) => ({ ...i, name: GREEK_MENU_ITEMS[i.name] ?? i.name })),
+  }));
+}
+
 export async function getListingBySlug(slug: string, lang: Locale): Promise<ListingDetail | null> {
   const { data, error } = await supabase
     .from("listings")
@@ -364,6 +380,25 @@ export async function getListingBySlug(slug: string, lang: Locale): Promise<List
   if (!data) return null;
   const menu = toMenu(lang === "mk" && Array.isArray(data.menu_mk) && data.menu_mk.length > 0 ? data.menu_mk : data.menu_en);
   const card = toListingCard(data, lang);
+  const greek = lang === "el" ? GREEK_PLACE_TEXTS[data.slug] : undefined;
+  if (greek) {
+    return {
+      ...card,
+      altTitle: null,
+      description: greek.description,
+      amenitiesTitle: greek.amenitiesTitle ?? "",
+      amenities: greek.amenities ?? [],
+      menuLabel: "",
+      menu: greekMenu(menu),
+      menuUrl: data.menu_url || null,
+      phoneNumber: data.phone_number || null,
+      facebookUrl: data.facebook_url || null,
+      instagramUrl: data.instagram_url || null,
+      websiteUrl: data.website_url || null,
+      googleMapsUrl: data.google_maps_url || null,
+      images: collectImages(data),
+    };
+  }
   const other = ((lang === "mk" ? data.title_en : data.title_mk) ?? "").trim();
   return {
     ...card,
@@ -396,7 +431,7 @@ async function getGuidesForListing(listingId: number, lang: Locale): Promise<Blo
     .eq("published", true)
     .order("created_at", { ascending: false });
   if (error) throw error;
-  return (data ?? []).map((b) => toBlogCard(b, lang));
+  return (data ?? []).filter((b) => inLanguage(b, lang)).map((b) => toBlogCard(b, lang));
 }
 
 /** Promotions, events and guides attached to a listing, plus other places in its category. */
@@ -409,7 +444,8 @@ export async function getListingRelations(listing: ListingDetail, lang: Locale) 
   ]);
   const promoIds = (promoLinks.data ?? []).map((r) => r.promotion_id);
   const eventIds = (eventLinks.data ?? []).map((r) => r.event_id);
-  const [promotions, events] = await Promise.all([
+  // Events and deals have no Greek texts, so a Greek page of a place does not list them.
+  const [promotions, events] = lang === "el" ? [[], []] : await Promise.all([
     promoIds.length ? getPromotionsByIds(promoIds, lang) : Promise.resolve([]),
     eventIds.length ? getEventsByIds(eventIds, lang) : Promise.resolve([]),
   ]);
@@ -572,13 +608,19 @@ export async function getPromotionBySlug(slug: string, lang: Locale): Promise<Pr
 const BLOG_CARD_COLUMNS =
   "id, slug, title_en, title_mk, subtitle_en, subtitle_mk, author_en, author_mk, category, read_time_minutes, image, thumbnail_image, blurhash, created_at, updated_at";
 
+/** Greek lists show only the guides that have a Greek text. */
+function inLanguage(b: Row, lang: Locale): boolean {
+  return lang !== "el" || Boolean(GREEK_GUIDE_TEXTS[b.slug]);
+}
+
 function toBlogCard(b: Row, lang: Locale): BlogCard {
+  const greek = lang === "el" ? GREEK_GUIDE_TEXTS[b.slug] : undefined;
   return {
     id: b.id,
     slug: b.slug,
-    title: pick(b.title_en, b.title_mk, lang),
-    subtitle: pick(b.subtitle_en, b.subtitle_mk, lang),
-    author: pick(b.author_en, b.author_mk, lang),
+    title: greek?.title ?? pick(b.title_en, b.title_mk, lang),
+    subtitle: greek?.subtitle ?? pick(b.subtitle_en, b.subtitle_mk, lang),
+    author: greek ? GREEK_AUTHOR : pick(b.author_en, b.author_mk, lang),
     category: b.category,
     readTimeMinutes: b.read_time_minutes,
     image: b.image,
@@ -598,7 +640,10 @@ export async function getAllBlogPosts(lang: Locale): Promise<BlogCard[]> {
     .order("featured", { ascending: false })
     .order("created_at", { ascending: false });
   if (error) throw error;
-  return (data ?? []).map((b) => toBlogCard(b, lang));
+  const posts = (data ?? []).filter((b) => inLanguage(b, lang)).map((b) => toBlogCard(b, lang));
+  // The Greek guides in their own order: the one for visitors from Greece leads.
+  const order: readonly string[] = GREEK_GUIDES;
+  return lang === "el" ? posts.sort((a, b) => order.indexOf(a.slug) - order.indexOf(b.slug)) : posts;
 }
 
 export async function getBlogPostBySlug(slug: string, lang: Locale): Promise<BlogDetail | null> {
@@ -610,7 +655,8 @@ export async function getBlogPostBySlug(slug: string, lang: Locale): Promise<Blo
     .eq("published", true)
     .maybeSingle();
   if (error) throw error;
-  if (!data) return null;
+  if (!data || !inLanguage(data, lang)) return null;
+  const greek = lang === "el" ? GREEK_GUIDE_TEXTS[data.slug] : undefined;
   const [sections, links] = await Promise.all([
     supabase.from("blog_sections").select("title_en, title_mk, content_en, content_mk").eq("blog_id", data.id).order("order_index"),
     supabase.from("listing_blogs").select("listing_id").eq("blog_id", data.id),
@@ -618,14 +664,15 @@ export async function getBlogPostBySlug(slug: string, lang: Locale): Promise<Blo
   const listings = await getListingsByIds((links.data ?? []).map((r) => r.listing_id), lang);
   return {
     ...toBlogCard(data, lang),
-    content: pick(data.content_en, data.content_mk, lang),
+    content: greek?.content ?? pick(data.content_en, data.content_mk, lang),
     tags: Array.isArray(data.tags) ? data.tags : [],
     images: collectImages(data),
-    sections: (sections.data ?? [])
+    sections: greek?.sections ?? (sections.data ?? [])
       .map((s) => ({ title: pick(s.title_en, s.title_mk, lang), content: pick(s.content_en, s.content_mk, lang) }))
       .filter((s) => s.title || s.content),
-    ctaTitle: pick(data.cta_button_title_en, data.cta_button_title_mk, lang),
-    ctaSubtitle: pick(data.cta_button_subtitle_en, data.cta_button_subtitle_mk, lang),
+    // The button's words have no Greek text, so a Greek guide has no button.
+    ctaTitle: greek ? "" : pick(data.cta_button_title_en, data.cta_button_title_mk, lang),
+    ctaSubtitle: greek ? "" : pick(data.cta_button_subtitle_en, data.cta_button_subtitle_mk, lang),
     // One address for both languages: on this site it opens in the language of the page.
     ctaUrl: data.cta_button_url?.replace(/^https?:\/\/(?:www\.)?gogevgelija\.com(?!\/(?:mk|en|get-app)(?:\/|$))/, `${SITE_URL}/${lang}`) || null,
     listings,

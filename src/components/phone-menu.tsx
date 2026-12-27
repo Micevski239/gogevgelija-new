@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect } from "react";
 import type { Locale } from "@/lib/i18n";
+import { localPath } from "@/lib/greek-pages";
 import { BORDER_CAMERAS_URL } from "@/lib/site";
 import { ui } from "@/lib/ui";
 import { CategoryLinks, MENU_ROW, StoreButtons } from "./blocks";
@@ -11,6 +12,7 @@ import { BookIcon, BuildingIcon, CameraIcon, InfoIcon } from "./icons";
 const copy = {
   mk: { city: "Гевгелија", guide: "Водич за Гевгелија" },
   en: { city: "Gevgelija", guide: "Gevgelija guide" },
+  el: { city: "Γευγελή", guide: "Οδηγός επισκέπτη" },
 };
 
 /**
@@ -21,10 +23,10 @@ export default function PhoneMenu({ lang, categories, onClose, children }: { lan
   const t = ui(lang);
   const c = copy[lang];
   const more = [
-    { href: `/${lang}/vodic`, label: c.guide, icon: InfoIcon },
-    { href: `/${lang}/blog`, label: lang === "mk" ? "Сите водичи" : "All guides", icon: BookIcon },
+    { href: localPath(lang, "/vodic"), label: c.guide, icon: InfoIcon },
+    { href: localPath(lang, "/blog"), label: { mk: "Сите водичи", en: "All guides", el: "Όλοι οι οδηγοί" }[lang], icon: BookIcon },
     { href: BORDER_CAMERAS_URL, label: t.borderCams, icon: CameraIcon },
-    { href: `/${lang}/partneri`, label: t.nav.business, icon: BuildingIcon },
+    { href: localPath(lang, "/partneri"), label: t.nav.business, icon: BuildingIcon },
   ];
 
   // The page under the menu is out of reach until it closes. What closes it: any link, also one in the bottom bar that leads to the

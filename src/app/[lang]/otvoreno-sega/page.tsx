@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { isLocale } from "@/lib/i18n";
+import { isFullLocale } from "@/lib/i18n";
 import { getAllListings } from "@/lib/content";
 import { openNow, skopjeNow } from "@/lib/hours";
 import { pageMetadata } from "@/lib/seo";
@@ -16,7 +16,7 @@ export const revalidate = 300;
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;
-  if (!isLocale(lang)) return {};
+  if (!isFullLocale(lang)) return {};
   const mk = lang === "mk";
   return pageMetadata({
     lang,
@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
 
 export default async function OpenNowPage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
-  if (!isLocale(lang)) notFound();
+  if (!isFullLocale(lang)) notFound();
   const mk = lang === "mk";
   const builtAt = new Date();
   const listings = (await getAllListings(lang)).filter((l) => l.open);

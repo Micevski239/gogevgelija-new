@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { LOCALE_COOKIE, locales, type Locale } from "@/lib/i18n";
+import { hasGreek, localPath } from "@/lib/greek-pages";
 import { wantedFirst } from "@/lib/category-order";
 import { ui } from "@/lib/ui";
 import { CloseIcon, MenuIcon, SearchIcon } from "./icons";
@@ -21,7 +22,11 @@ type Cat = { id: number; slug: string; name: string; listingCount: number };
 const copy = {
   mk: { places: "Места", events: "Настани", deals: "Промоции", guide: "Водич", search: "Пребарај" },
   en: { places: "Places", events: "Events", deals: "Deals", guide: "Guide", search: "Search" },
+  el: { places: "Μέρη", events: "Εκδηλώσεις", deals: "Προσφορές", guide: "Οδηγοί", search: "Αναζήτηση" },
 };
+
+/** The same page in another language. Greek has only some pages: from any other page its button leads to the Greek home page. */
+const inLanguage = (l: Locale, rest: string) => (l === "el" && !hasGreek(rest) ? "/el" : `/${l}${rest}`);
 
 /**
  * The site header. On a phone a plain white bar: the menu, the name in the middle, search; the main links are in the bottom bar
@@ -74,7 +79,8 @@ export default function SiteHeader({ lang, categories }: { lang: Locale; categor
     const stay = window.matchMedia("(max-width: 1279px)").matches;
     if ((!query && !stay) || e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault();
-    router.push(`/${l}${rest}${query}`, { scroll: !stay });
+    const to = inLanguage(l, rest);
+    router.push(to === `/${l}${rest}` ? `${to}${query}` : to, { scroll: !stay });
   };
 
   const active = (href: string) => rest === href || rest.startsWith(`${href}/`);
@@ -96,7 +102,8 @@ export default function SiteHeader({ lang, categories }: { lang: Locale; categor
       { href: "/mesta", label: c.places, on: active("/mesta") || rest.startsWith("/kategorija") || rest.startsWith("/otvoreno-sega") },
       { href: "/nastani", label: c.events, on: active("/nastani") },
       { href: "/promocii", label: c.deals, on: active("/promocii") },
-      { href: "/vodic", label: c.guide, on: rest.startsWith("/vodic") || rest.startsWith("/blog") },
+      // The visitor guide page has no Greek version; the Greek guides are the list at /blog.
+      { href: lang === "el" ? "/blog" : "/vodic", label: c.guide, on: rest.startsWith("/vodic") || rest.startsWith("/blog") },
     ],
   };
 
@@ -116,9 +123,9 @@ export default function SiteHeader({ lang, categories }: { lang: Locale; categor
 
         {menuOpen && (
           <PhoneMenu lang={lang} categories={sorted} onClose={closeMenu}>
-            <div role="group" aria-label={t.language} className="grid grid-cols-2 gap-2 text-base font-medium">
+            <div role="group" aria-label={t.language} className="grid grid-cols-3 gap-2 text-base font-medium">
               {locales.map((l) => (
-                <Link key={l} href={`/${l}${rest}`} hrefLang={l} lang={l} onClick={pickLang(l)} aria-current={l === lang ? "true" : undefined} className={`flex h-11 items-center justify-center rounded-full ${l === lang ? "bg-foreground text-white" : "bg-surface-2"}`}>{LANG[l].name}</Link>
+                <Link key={l} href={inLanguage(l, rest)} hrefLang={l} lang={l} onClick={pickLang(l)} aria-current={l === lang ? "true" : undefined} className={`flex h-11 items-center justify-center rounded-full ${l === lang ? "bg-foreground text-white" : "bg-surface-2"}`}>{LANG[l].name}</Link>
               ))}
             </div>
           </PhoneMenu>
@@ -130,7 +137,7 @@ export default function SiteHeader({ lang, categories }: { lang: Locale; categor
 }
 
 const ROUND = "flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition hover:bg-surface-2";
-const LANG: Record<Locale, { short: string; name: string }> = { mk: { short: "МК", name: "Македонски" }, en: { short: "EN", name: "English" } };
+const LANG: Record<Locale, { short: string; name: string }> = { mk: { short: "МК", name: "Македонски" }, en: { short: "EN", name: "English" }, el: { short: "ΕΛ", name: "Ελληνικά" } };
 
 /** Left and right S-curves that join a tab to the edge above it (the photo's top edge, or the top strip). `at`: where that edge is and how far down they go. */
 function SideCurves({ at }: { at: string }) {
@@ -158,7 +165,7 @@ function TabContent({ lang, rest, links, search, menuLabel, langLabel, pickLang 
       {divider("ml-[13px] mr-1.5 lg:ml-[22px] lg:mr-[9px]")}
       <nav aria-label={menuLabel} className="flex items-center gap-0.5 whitespace-nowrap">
         {links.map((l) => (
-          <Link key={l.href} href={`/${lang}${l.href}`} aria-current={l.on ? "page" : undefined} className={`inline-flex h-10 items-center gap-1 rounded-full px-2 text-base font-medium transition max-xl:h-11 lg:px-3.5 ${l.on ? "bg-foreground text-white" : "hover:bg-surface-2"}`}>{l.label}</Link>
+          <Link key={l.href} href={localPath(lang, l.href)} aria-current={l.on ? "page" : undefined} className={`inline-flex h-10 items-center gap-1 rounded-full px-2 text-base font-medium transition max-xl:h-11 lg:px-3.5 ${l.on ? "bg-foreground text-white" : "hover:bg-surface-2"}`}>{l.label}</Link>
         ))}
       </nav>
       {divider("ml-1.5 mr-0.5 lg:ml-[9px] lg:mr-[11px]")}
@@ -167,7 +174,7 @@ function TabContent({ lang, rest, links, search, menuLabel, langLabel, pickLang 
         {locales.map((l) => (
           <Link
             key={l}
-            href={`/${l}${rest}`}
+            href={inLanguage(l, rest)}
             hrefLang={l}
             onClick={pickLang(l)}
             aria-current={l === lang ? "true" : undefined}

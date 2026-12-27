@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import type { Locale } from "@/lib/i18n";
+import { localPath } from "@/lib/greek-pages";
 import type { CategoryWithCount } from "@/lib/content";
 import { ui } from "@/lib/ui";
 import { APP_STORE_URL, BORDER_CAMERAS_URL, CONTACT_EMAIL, CONTACT_PHONE, FACEBOOK_URL, INSTAGRAM_URL, PLAY_STORE_URL } from "@/lib/site";
@@ -28,7 +29,7 @@ export default function SiteFooter({ lang, categories }: { lang: Locale; categor
           <ul className="grid grid-cols-2 gap-x-6 gap-y-0 text-base max-md:gap-x-4">
             {categories.map((c) => (
               <li key={c.id}>
-                <Link href={`/${lang}/kategorija/${c.slug}`} className="inline-block py-1.5 text-muted hover:text-foreground max-xl:py-2.5">{c.name}</Link>
+                <Link href={localPath(lang, `/kategorija/${c.slug}`)} className="inline-block py-1.5 text-muted hover:text-foreground max-xl:py-2.5">{c.name}</Link>
               </li>
             ))}
           </ul>
@@ -37,11 +38,11 @@ export default function SiteFooter({ lang, categories }: { lang: Locale; categor
         <div>
           <p className="mb-3 font-bold max-md:mb-1">{t.footerCity}</p>
           <ul className="flex flex-col gap-0 text-base">
-            <li><Link href={`/${lang}/otvoreno-sega`} className="inline-block py-1.5 text-muted hover:text-foreground max-xl:py-2.5">{t.nav.openNow}</Link></li>
-            <li><Link href={`/${lang}/nastani`} className="inline-block py-1.5 text-muted hover:text-foreground max-xl:py-2.5">{t.nav.events}</Link></li>
-            <li><Link href={`/${lang}/promocii`} className="inline-block py-1.5 text-muted hover:text-foreground max-xl:py-2.5">{t.nav.promotions}</Link></li>
-            <li><Link href={`/${lang}/vodic`} className="inline-block py-1.5 text-muted hover:text-foreground max-xl:py-2.5">{lang === "mk" ? "Водич за Гевгелија" : "Visitor guide"}</Link></li>
-            <li><Link href={`/${lang}/blog`} className="inline-block py-1.5 text-muted hover:text-foreground max-xl:py-2.5">{t.nav.guides}</Link></li>
+            <li><Link href={localPath(lang, "/otvoreno-sega")} className="inline-block py-1.5 text-muted hover:text-foreground max-xl:py-2.5">{t.nav.openNow}</Link></li>
+            <li><Link href={localPath(lang, "/nastani")} className="inline-block py-1.5 text-muted hover:text-foreground max-xl:py-2.5">{t.nav.events}</Link></li>
+            <li><Link href={localPath(lang, "/promocii")} className="inline-block py-1.5 text-muted hover:text-foreground max-xl:py-2.5">{t.nav.promotions}</Link></li>
+            <li><Link href={localPath(lang, "/vodic")} className="inline-block py-1.5 text-muted hover:text-foreground max-xl:py-2.5">{{ mk: "Водич за Гевгелија", en: "Visitor guide", el: "Οδηγός επισκέπτη" }[lang]}</Link></li>
+            <li><Link href={localPath(lang, "/blog")} className="inline-block py-1.5 text-muted hover:text-foreground max-xl:py-2.5">{t.nav.guides}</Link></li>
             <li><a href={BORDER_CAMERAS_URL} className="inline-block py-1.5 text-muted hover:text-foreground max-xl:py-2.5" rel="noopener">{t.borderCams}</a></li>
           </ul>
         </div>
@@ -49,8 +50,8 @@ export default function SiteFooter({ lang, categories }: { lang: Locale; categor
         <div>
           <p className="mb-3 font-bold max-md:mb-1">{t.contact}</p>
           <ul className="flex flex-col gap-0 text-base">
-            <li><Link href={`/${lang}/partneri`} className="inline-block py-1.5 text-muted hover:text-foreground max-xl:py-2.5">{t.partnerCta}</Link></li>
-            <li><a href={`mailto:${CONTACT_EMAIL}`} className={`inline-block break-all py-1.5 text-muted hover:text-foreground max-xl:py-2.5 ${lang === "en" ? "max-[399px]:text-sm" : ""}`}>{CONTACT_EMAIL}</a></li>
+            <li><Link href={localPath(lang, "/partneri")} className="inline-block py-1.5 text-muted hover:text-foreground max-xl:py-2.5">{t.partnerCta}</Link></li>
+            <li><a href={`mailto:${CONTACT_EMAIL}`} className={`inline-block break-all py-1.5 text-muted hover:text-foreground max-xl:py-2.5 ${lang === "mk" ? "" : "max-[399px]:text-sm"}`}>{CONTACT_EMAIL}</a></li>
             <li><a href={`tel:${CONTACT_PHONE}`} className="inline-block py-1.5 text-muted hover:text-foreground max-xl:py-2.5">{CONTACT_PHONE}</a></li>
             <li><a href={INSTAGRAM_URL} className="inline-block py-1.5 text-muted hover:text-foreground max-xl:py-2.5" rel="noopener">Instagram</a></li>
             <li><a href={FACEBOOK_URL} className="inline-block py-1.5 text-muted hover:text-foreground max-xl:py-2.5" rel="noopener">Facebook</a></li>
@@ -59,7 +60,7 @@ export default function SiteFooter({ lang, categories }: { lang: Locale; categor
       </div>
       <div className="mx-auto max-w-[1920px] border-t border-border px-4 py-6 text-sm text-muted max-xl:flex max-xl:flex-wrap max-xl:items-center max-xl:justify-between max-xl:gap-x-6 max-xl:py-3.5 md:px-8">
         <span>© {new Date().getFullYear()} GoGevgelija. {t.rights}</span>
-        <Link href={`/${lang}/privacy-policy`} className="inline-block py-3 hover:text-foreground xl:hidden">{t.privacy}</Link>
+        <Link href={localPath(lang, "/privacy-policy")} className="inline-block py-3 hover:text-foreground xl:hidden">{t.privacy}</Link>
       </div>
     </footer>
   );

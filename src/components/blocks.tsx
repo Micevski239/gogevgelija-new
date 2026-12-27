@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import type { Locale } from "@/lib/i18n";
+import { localPath } from "@/lib/greek-pages";
 import { ui } from "@/lib/ui";
 import { breadcrumbJsonLd, type Crumb } from "@/lib/schema";
 import { APP_STORE_URL, PLAY_STORE_URL } from "@/lib/site";
@@ -28,7 +29,7 @@ export function Breadcrumbs({ lang, crumbs }: { lang: Locale; crumbs: Crumb[] })
             <li key={i} className={`flex items-center gap-1.5 ${i === all.length - 1 ? "max-xl:hidden" : ""}`}>
               {i > 0 && <span aria-hidden="true">/</span>}
               {i < all.length - 1 ? (
-                <Link href={`/${lang}${c.path}`} className="-my-2 inline-block py-2 hover:underline max-xl:-my-3 max-xl:py-3">{c.name}</Link>
+                <Link href={localPath(lang, c.path)} className="-my-2 inline-block py-2 hover:underline max-xl:-my-3 max-xl:py-3">{c.name}</Link>
               ) : (
                 <span aria-current="page" className="text-foreground">{c.name}</span>
               )}
@@ -112,7 +113,7 @@ export function PartnerCta({ lang }: { lang: Locale }) {
   const t = ui(lang);
   return (
     <section className="mx-auto w-full max-w-[1920px] px-4 md:px-8">
-      <Link href={`/${lang}/partneri`} className="group relative isolate flex flex-col items-center gap-4 overflow-hidden rounded-card bg-foreground px-6 py-12 text-center text-white md:py-16">
+      <Link href={localPath(lang, "/partneri")} className="group relative isolate flex flex-col items-center gap-4 overflow-hidden rounded-card bg-foreground px-6 py-12 text-center text-white md:py-16">
         <PanelPhoto src="/city/postojka.webp" tone="dark" />
         <strong className={`font-bold tracking-[-0.025em] ${SECTION_TITLE}`}>{t.partnerTitle}</strong>
         <span className="max-w-xl text-white/70 md:max-xl:text-balance">{t.partnerBody}</span>
@@ -129,7 +130,7 @@ export function SearchForm({ lang, defaultValue = "", tone = "dark", idSuffix = 
     ? "border border-border bg-surface-2 focus-within:border-foreground/40"
     : "bg-white shadow-2xl shadow-black/40 focus-within:ring-4 focus-within:ring-white/40";
   return (
-    <form action={`/${lang}/prebaruvanje`} method="get" role="search" className={`flex w-full max-w-2xl items-center gap-2 rounded-full p-1.5 pl-5 ${shell}`}>
+    <form action={localPath(lang, "/prebaruvanje")} method="get" role="search" className={`flex w-full max-w-2xl items-center gap-2 rounded-full p-1.5 pl-5 ${shell}`}>
       <SearchIcon size={20} className="shrink-0 text-muted" />
       <label htmlFor={`q${idSuffix}`} className="sr-only">{t.searchLabel}</label>
       <input
@@ -190,7 +191,7 @@ export function CategoryLinks({ lang, categories, label }: { lang: Locale; categ
     <ul aria-label={label} className="grid grid-cols-2 gap-x-4">
       {categories.map((c) => {
         const Icon = categoryIcon(c.slug);
-        return <li key={c.id}><Link href={`/${lang}/kategorija/${c.slug}`} className={MENU_ROW}><Icon size={20} className="shrink-0 text-accent" />{c.name}</Link></li>;
+        return <li key={c.id}><Link href={localPath(lang, `/kategorija/${c.slug}`)} className={MENU_ROW}><Icon size={20} className="shrink-0 text-accent" />{c.name}</Link></li>;
       })}
     </ul>
   );
@@ -215,18 +216,18 @@ export function CategoryTiles({ lang, categories, active }: {
   const on = `${tile} bg-accent text-white group-hover:bg-accent-strong`;
   const off = `${tile} border border-border bg-surface text-accent group-hover:border-accent group-hover:bg-accent-soft`;
   return (
-    <nav aria-label={lang === "mk" ? "Категории" : "Categories"}>
+    <nav aria-label={{ mk: "Категории", en: "Categories", el: "Κατηγορίες" }[lang]}>
       <ul className="-mx-4 flex snap-x gap-2 overflow-x-auto pb-1 [scrollbar-width:none] max-sm:scroll-px-[max(0px,calc(2.75rem-10vw))] max-sm:px-[max(0px,calc(2.75rem-10vw))] sm:mx-auto sm:max-w-[912px] sm:flex-wrap sm:justify-center sm:gap-x-3 sm:gap-y-6 md:max-w-[1100px] md:gap-x-2 md:gap-y-7 lg:max-w-[1320px] lg:gap-x-5 lg:gap-y-8 sm:overflow-visible sm:pb-0">
         {active ? (
           <li className={item}>
-            <Link href={`/${lang}/mesta`} className={link}>
+            <Link href={localPath(lang, "/mesta")} className={link}>
               <span className={off}><PinIcon size={24} /></span>
               {t.seeAllPlaces}
             </Link>
           </li>
         ) : (
           <li className={`${item} hidden md:max-xl:block`}>
-            <Link href={`/${lang}/otvoreno-sega`} className={link}>
+            <Link href={localPath(lang, "/otvoreno-sega")} className={link}>
               <span className={off}><ClockIcon size={24} /></span>
               {t.nav.openNow}
             </Link>
@@ -237,7 +238,7 @@ export function CategoryTiles({ lang, categories, active }: {
           const current = active === c.slug;
           return (
             <li key={c.id} className={`${item} ${current ? "max-sm:hidden" : ""}`}>
-              <Link href={`/${lang}/kategorija/${c.slug}`} aria-current={current ? "page" : undefined} className={link}>
+              <Link href={localPath(lang, `/kategorija/${c.slug}`)} aria-current={current ? "page" : undefined} className={link}>
                 <span className={current ? on : off}><Icon size={24} /></span>
                 <span>{c.name}{c.listingCount != null && <span className="block font-medium text-muted max-sm:hidden">{c.listingCount}</span>}</span>
               </Link>
@@ -255,7 +256,7 @@ export function CategoryChips({ lang, categories, label }: { lang: Locale; categ
     <ul aria-label={label} className="flex flex-wrap justify-center gap-2">
       {categories.map((c) => (
         <li key={c.id} className="shrink-0">
-          <Link href={`/${lang}/kategorija/${c.slug}`} className="inline-flex min-h-11 items-center rounded-full border border-white/55 bg-black/40 px-4 text-sm font-medium text-white transition hover:bg-white hover:text-foreground">{c.name}</Link>
+          <Link href={localPath(lang, `/kategorija/${c.slug}`)} className="inline-flex min-h-11 items-center rounded-full border border-white/55 bg-black/40 px-4 text-sm font-medium text-white transition hover:bg-white hover:text-foreground">{c.name}</Link>
         </li>
       ))}
     </ul>

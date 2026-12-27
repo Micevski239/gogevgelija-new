@@ -1,6 +1,6 @@
 import { notFound, permanentRedirect } from "next/navigation";
 import type { Metadata } from "next";
-import { isLocale } from "@/lib/i18n";
+import { isFullLocale } from "@/lib/i18n";
 import { getAllPromotions, getPromotionBySlug } from "@/lib/content";
 import { imageUrl, pageMetadata, withoutGluedDigit } from "@/lib/seo";
 import { promotionJsonLd } from "@/lib/schema";
@@ -26,7 +26,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string; slug: string }> }): Promise<Metadata> {
   const { lang, slug } = await params;
-  if (!isLocale(lang)) return {};
+  if (!isFullLocale(lang)) return {};
   const p = await getPromotionBySlug(slug, lang);
   if (!p) return {};
   const mk = lang === "mk";
@@ -39,7 +39,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
 
 export default async function PromotionPage({ params }: { params: Promise<{ lang: string; slug: string }> }) {
   const { lang, slug } = await params;
-  if (!isLocale(lang)) notFound();
+  if (!isFullLocale(lang)) notFound();
   const [promo, all] = await Promise.all([getPromotionBySlug(slug, lang), getAllPromotions(lang)]);
   if (!promo) {
     const real = withoutGluedDigit(slug);

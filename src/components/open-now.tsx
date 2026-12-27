@@ -1,6 +1,7 @@
 "use client";
 
 import type { Locale } from "@/lib/i18n";
+import { localPath } from "@/lib/greek-pages";
 import type { ListingCard } from "@/lib/content";
 import { homeCopy } from "@/lib/home-copy";
 import { closingMinutes, dayLabel, nextOpening, openNow, openState, opensText, skopjeNow, type OpenRule, type OpenState } from "@/lib/hours";
@@ -18,10 +19,13 @@ export function PlacesOpenLine({ rules, total, lang }: { rules: OpenRule[]; tota
   const now = useNow();
   const at = now && skopjeNow(now);
   const open = at ? rules.filter((r) => openNow(r, at)?.open).length : null;
-  const mk = lang === "mk";
-  const places = mk ? `${total} ${total === 1 ? "место" : "места"}` : `${total} ${total === 1 ? "place" : "places"}`;
+  const places = `${total} ${{ mk: total === 1 ? "место" : "места", en: total === 1 ? "place" : "places", el: total === 1 ? "μέρος" : "μέρη" }[lang]}`;
   if (open == null || rules.length === 0) return <p className="font-medium">{places}</p>;
-  const openText = mk ? (open === 0 ? "сега ниедно не е отворено" : open === 1 ? "1 е отворено сега" : `${open} се отворени сега`) : open === 0 ? "none open now" : `${open} open now`;
+  const openText = {
+    mk: open === 0 ? "сега ниедно не е отворено" : open === 1 ? "1 е отворено сега" : `${open} се отворени сега`,
+    en: open === 0 ? "none open now" : `${open} open now`,
+    el: open === 0 ? "κανένα δεν είναι ανοιχτό τώρα" : open === 1 ? "1 είναι ανοιχτό τώρα" : `${open} είναι ανοιχτά τώρα`,
+  }[lang];
   return <p className="font-medium">{places}, {openText}</p>;
 }
 
@@ -99,7 +103,7 @@ export function OpenNow({ listings, builtAt, lang, breadcrumbs }: { listings: Li
             </ShowMore>
           </>
         ) : (
-          <EmptyState text={mk ? "Во моментов нема отворени места со внесено работно време." : "No places with listed hours are open right now."} href={`/${lang}/mesta`} linkLabel={t.seeAllPlaces} />
+          <EmptyState text={mk ? "Во моментов нема отворени места со внесено работно време." : "No places with listed hours are open right now."} href={localPath(lang, "/mesta")} linkLabel={t.seeAllPlaces} />
         )}
       </Container>
 

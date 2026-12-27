@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { isLocale } from "@/lib/i18n";
+import { isFullLocale } from "@/lib/i18n";
 import { pageMetadata } from "@/lib/seo";
 import { formatDate } from "@/lib/ui";
 import { CONTACT_EMAIL } from "@/lib/site";
@@ -175,13 +175,13 @@ const COPY: Record<"mk" | "en", { title: string; description: string; updated: s
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;
-  if (!isLocale(lang)) return {};
+  if (!isFullLocale(lang)) return {};
   return pageMetadata({ lang, path: "/privacy-policy", title: COPY[lang].title, description: COPY[lang].description });
 }
 
 export default async function PrivacyPolicyPage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
-  if (!isLocale(lang)) notFound();
+  if (!isFullLocale(lang)) notFound();
   const c = COPY[lang];
   const mk = lang === "mk";
   const toc = [...c.sections.map((s, i) => ({ id: `s${i + 1}`, h: s.h })), { id: "kontakt", h: c.contactH }];

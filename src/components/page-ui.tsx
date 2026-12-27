@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import type { Locale } from "@/lib/i18n";
+import { localPath } from "@/lib/greek-pages";
 import type { BlogCard } from "@/lib/content";
 import { imageUrl } from "@/lib/seo";
 import { ui } from "@/lib/ui";
@@ -228,7 +229,7 @@ export function OverNotice({ children }: { children: React.ReactNode }) {
 export function FeaturedGuide({ post, lang, cta }: { post: BlogCard; lang: Locale; cta: string }) {
   const img = imageUrl(post.image ?? post.thumbnailImage);
   return (
-    <Link href={`/${lang}/blog/${post.slug}`} className="group grid items-center gap-6 md:grid-cols-2 md:gap-12 lg:gap-16">
+    <Link href={localPath(lang, `/blog/${post.slug}`)} className="group grid items-center gap-6 md:grid-cols-2 md:gap-12 lg:gap-16">
       <span className="relative block aspect-[4/3] overflow-hidden rounded-card bg-surface-2 max-md:aspect-[16/9]">
         {img ? <Image src={img} alt={post.title} fill priority sizes="(min-width: 768px) 48vw, 100vw" className="object-cover transition-transform duration-500 ease-out group-hover:scale-105" /> : <span className="absolute inset-0 flex items-center justify-center text-foreground/25"><BookIcon size={44} /></span>}
       </span>
@@ -252,7 +253,7 @@ export function PartnerStrip({ lang, title, body }: { lang: Locale; title?: stri
           <h2 className={SMALL_TITLE}>{title ?? t.partnerTitle}</h2>
           <p className="text-muted">{body ?? t.partnerBody}</p>
         </div>
-        <Link href={`/${lang}/partneri`} className={`${BTN_ACCENT} shrink-0`}>{t.partnerCta}</Link>
+        <Link href={localPath(lang, "/partneri")} className={`${BTN_ACCENT} shrink-0`}>{t.partnerCta}</Link>
       </div>
     </Container>
   );

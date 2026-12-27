@@ -17,17 +17,18 @@ import { TrackVisits } from "@/components/track";
 
 export const revalidate = 86400;
 
-/** One typeface for both languages: it has Latin and Cyrillic, so names of places look the same everywhere. */
+/** One typeface for all three languages: it has Latin, Cyrillic and Greek, so names of places look the same everywhere. */
 const roboto = Roboto({
   variable: "--font-roboto",
   weight: ["400", "500", "700"],
-  subsets: ["latin", "cyrillic"],
+  subsets: ["latin", "cyrillic", "greek"],
   display: "swap",
 });
 
 const DESCRIPTION: Record<Locale, string> = {
   mk: "Локален водич за Гевгелија: ресторани, кафулиња, сместување, настани и попусти, со работно време и насоки. Бесплатна апликација за iOS и Android.",
   en: "Local guide to Gevgelija, North Macedonia: restaurants, cafés, places to stay, events and deals, with opening hours and directions. Free app for iOS and Android.",
+  el: "Τοπικός οδηγός για τη Γευγελή στη Βόρεια Μακεδονία: εστιατόρια, καφέ, διαμονή και καταστήματα, με ωράρια και οδηγίες διαδρομής. Δωρεάν εφαρμογή για iOS και Android.",
 };
 
 export async function generateStaticParams() {
@@ -40,7 +41,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   return {
     metadataBase: new URL(SITE_URL),
     title: {
-      default: lang === "mk" ? "GoGevgelija: водич за Гевгелија" : "GoGevgelija: your guide to Gevgelija",
+      default: { mk: "GoGevgelija: водич за Гевгелија", en: "GoGevgelija: your guide to Gevgelija", el: "GoGevgelija: οδηγός για τη Γευγελή" }[lang],
       template: `%s | ${SITE_NAME}`,
     },
     description: DESCRIPTION[lang],
@@ -82,7 +83,7 @@ export default async function LangLayout({ children, params }: { children: React
         <TrackVisits lang={lang} />
         <JsonLd data={[organizationJsonLd(lang), websiteJsonLd(lang)]} />
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-accent focus:px-4 focus:py-2 focus:text-white">
-          {lang === "mk" ? "Прескокни до содржината" : "Skip to content"}
+          {{ mk: "Прескокни до содржината", en: "Skip to content", el: "Μετάβαση στο περιεχόμενο" }[lang]}
         </a>
         <SiteHeader lang={lang} categories={categories.map(({ id, slug, name, listingCount }) => ({ id, slug, name, listingCount }))} />
         <div id="main">{children}</div>

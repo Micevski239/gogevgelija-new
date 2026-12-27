@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { isLocale, type Locale } from "@/lib/i18n";
+import { isFullLocale, type FullLocale } from "@/lib/i18n";
 import { getAllListings } from "@/lib/content";
 import { imageUrl, pageMetadata } from "@/lib/seo";
 import { faqJsonLd } from "@/lib/schema";
@@ -114,17 +114,17 @@ const COPY = {
     contactTitle: "Let’s work together",
     contactBody: "Email or call us. We reply within 24 hours.",
   },
-} satisfies Record<Locale, unknown>;
+} satisfies Record<FullLocale, unknown>;
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;
-  if (!isLocale(lang)) return {};
+  if (!isFullLocale(lang)) return {};
   return pageMetadata({ lang, path: "/partneri", title: COPY[lang].metaTitle, description: COPY[lang].metaDescription });
 }
 
 export default async function PartnersPage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
-  if (!isLocale(lang)) notFound();
+  if (!isFullLocale(lang)) notFound();
   const c = COPY[lang];
   const t = ui(lang);
   const mk = lang === "mk";

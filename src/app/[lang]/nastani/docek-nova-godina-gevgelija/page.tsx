@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { isLocale, type Locale } from "@/lib/i18n";
+import { isFullLocale, type FullLocale } from "@/lib/i18n";
 import { getAllEvents, getAllPromotions, getEventBySlug, type EventCard } from "@/lib/content";
 import { list } from "@/lib/category-copy";
 import { NEW_YEAR_PATH, isNewYearDeal, newYearOf, newYearProgram, venuesOf, type NewYearProgram } from "@/lib/new-year";
@@ -24,7 +24,7 @@ function stageOf(p: NewYearProgram): Stage {
   return p.after.some((e) => !e.past) ? "after" : "over";
 }
 
-function words(lang: Locale, year: number, p: NewYearProgram) {
+function words(lang: FullLocale, year: number, p: NewYearProgram) {
   const mk = lang === "mk";
   const stage = stageOf(p);
   const venues = venuesOf(p.eve);
@@ -57,7 +57,7 @@ function words(lang: Locale, year: number, p: NewYearProgram) {
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;
-  if (!isLocale(lang)) return {};
+  if (!isFullLocale(lang)) return {};
   const year = newYearOf();
   const w = words(lang, year, newYearProgram(await getAllEvents(lang), year));
   return pageMetadata({ lang, path: NEW_YEAR_PATH, title: w.title, description: w.description });
@@ -65,7 +65,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
 
 /** What a venue wrote about its evening, as one short text: who plays, what the price covers, where to book.
  *  The venue is named as on the event itself, the same name the description above the list uses. */
-async function offers(eve: EventCard[], lang: Locale): Promise<{ title: string; text: string }[]> {
+async function offers(eve: EventCard[], lang: FullLocale): Promise<{ title: string; text: string }[]> {
   const details = await Promise.all(eve.map((e) => getEventBySlug(e.slug, lang)));
   const items = details.flatMap((d) => {
     const text = d?.description.split(/\n+/).map((s) => s.trim()).filter(Boolean).join(" ");
@@ -78,7 +78,7 @@ async function offers(eve: EventCard[], lang: Locale): Promise<{ title: string; 
 
 export default async function NewYearPage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
-  if (!isLocale(lang)) notFound();
+  if (!isFullLocale(lang)) notFound();
   const t = ui(lang);
   const mk = lang === "mk";
   const year = newYearOf();

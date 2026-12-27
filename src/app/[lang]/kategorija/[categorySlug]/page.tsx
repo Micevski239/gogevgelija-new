@@ -1,6 +1,7 @@
 import { notFound, permanentRedirect, redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { isLocale, type Locale } from "@/lib/i18n";
+import { hasGreek, localPath } from "@/lib/greek-pages";
 import { getCategoryBySlug, getListingCategories, getListingsByCategory } from "@/lib/content";
 import { categoryCopy } from "@/lib/category-copy";
 import { imageUrl, pageMetadata, withoutGluedDigit } from "@/lib/seo";
@@ -32,7 +33,7 @@ async function load(slug: string, lang: Locale) {
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string; categorySlug: string }> }): Promise<Metadata> {
   const { lang, categorySlug } = await params;
-  if (!isLocale(lang)) return {};
+  if (!isLocale(lang) || (lang === "el" && !hasGreek(`/kategorija/${categorySlug}`))) return {};
   const data = await load(categorySlug, lang);
   if (!data || data === "empty") return {};
   const img = imageUrl(data.category.image) ?? imageUrl(data.listings[0]?.image);
@@ -42,17 +43,23 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
 export default async function CategoryPage({ params }: { params: Promise<{ lang: string; categorySlug: string }> }) {
   const { lang, categorySlug } = await params;
   if (!isLocale(lang)) notFound();
+  // Greek exists only for the categories on its list; the proxy sends the others to English before this runs.
+  if (lang === "el" && !hasGreek(`/kategorija/${categorySlug}`)) notFound();
   const data = await load(categorySlug, lang);
   // A category whose last place left keeps its address: visitors see all places until a new one joins it.
-  if (data === "empty") redirect(`/${lang}/mesta`);
+  if (data === "empty") redirect(localPath(lang, "/mesta"));
   if (!data) {
     const real = withoutGluedDigit(categorySlug);
-    if (real && (await getCategoryBySlug(real, lang))) permanentRedirect(`/${lang}/kategorija/${real}`);
+    if (real && (await getCategoryBySlug(real, lang))) permanentRedirect(localPath(lang, `/kategorija/${real}`));
     notFound();
   }
   const { category, listings, copy } = data;
   const t = ui(lang);
-  const mk = lang === "mk";
+  const c = {
+    mk: { know: "што треба да знаете", faq: "Чести прашања", others: "Други категории", missing: "Вашиот бизнис го нема тука?", add: "Додајте го бесплатно или станете партнер и појавете се прв." },
+    en: { know: "what to know", faq: "FAQ", others: "Other categories", missing: "Your business isn’t listed?", add: "Add it for free, or become a partner and appear first." },
+    el: { know: "τι πρέπει να γνωρίζετε", faq: "Συχνές ερωτήσεις", others: "Άλλες κατηγορίες", missing: "Η επιχείρησή σας δεν είναι εδώ;", add: "Καταχωρίστε την επιχείρησή σας δωρεάν ή γίνετε συνεργάτης και εμφανιστείτε πρώτοι." },
+  }[lang];
   const openRules = listings.flatMap((l) => (l.open ? [l.open] : []));
   const categories = await getListingCategories(lang);
 
@@ -78,12 +85,12 @@ export default async function CategoryPage({ params }: { params: Promise<{ lang:
       <Reveal className="max-md:order-1">
         <Container as="section" className="grid gap-10 md:grid-cols-2 lg:gap-20">
           <div className="flex flex-col gap-4">
-            <h2 className={SECTION_TITLE}>{mk ? `${category.name}: што треба да знаете` : `${category.name}: what to know`}</h2>
+            <h2 className={SECTION_TITLE}>{`${category.name}: ${c.know}`}</h2>
             {copy.intro.map((p, i) => <p key={i} className={`${READING} text-foreground/85`}>{p}</p>)}
           </div>
           {copy.faqs.length > 0 && (
             <div className="flex flex-col gap-4">
-              <h2 className={SECTION_TITLE}>{mk ? "Чести прашања" : "FAQ"}</h2>
+              <h2 className={SECTION_TITLE}>{c.faq}</h2>
               <Faq items={copy.faqs} />
             </div>
           )}
@@ -92,7 +99,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ lang:
 
       <Reveal>
         <Container as="section" className="flex flex-col gap-5 md:gap-10">
-          <SectionHeading title={mk ? "Други категории" : "Other categories"} />
+          <SectionHeading title={c.others} />
           <CategoryTiles lang={lang} categories={categories} active={category.slug} />
         </Container>
       </Reveal>
@@ -100,8 +107,8 @@ export default async function CategoryPage({ params }: { params: Promise<{ lang:
       <div className="max-md:order-2">
         <PartnerStrip
           lang={lang}
-          title={mk ? "Вашиот бизнис го нема тука?" : "Your business isn’t listed?"}
-          body={mk ? "Додајте го бесплатно или станете партнер и појавете се прв." : "Add it for free, or become a partner and appear first."}
+          title={c.missing}
+          body={c.add}
         />
       </div>
     </main>

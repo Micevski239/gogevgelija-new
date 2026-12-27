@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { isLocale } from "@/lib/i18n";
+import { isFullLocale } from "@/lib/i18n";
 import { getListingCategories, search } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
 import { ui } from "@/lib/ui";
@@ -11,14 +11,14 @@ import { EventTile, PlaceTile, PromoTile, TileGrid } from "@/components/tiles";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;
-  if (!isLocale(lang)) return {};
+  if (!isFullLocale(lang)) return {};
   // Search result pages are thin and endless; keep them out of the index.
   return pageMetadata({ lang, path: "/prebaruvanje", title: ui(lang).searchLabel, description: ui(lang).footerBlurb, noindex: true });
 }
 
 export default async function SearchPage({ params, searchParams }: { params: Promise<{ lang: string }>; searchParams: Promise<{ q?: string | string[] }> }) {
   const { lang } = await params;
-  if (!isLocale(lang)) notFound();
+  if (!isFullLocale(lang)) notFound();
   const { q: raw } = await searchParams;
   const q = (Array.isArray(raw) ? raw[0] : raw ?? "").trim();
   const t = ui(lang);

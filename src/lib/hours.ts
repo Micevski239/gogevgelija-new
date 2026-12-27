@@ -14,13 +14,13 @@ export const TIME_ZONE = "Europe/Skopje";
 
 // Monday-first, matching how hours are shown on the page.
 export const WEEK = [
-  { key: "monday", schema: "Monday", en: "Monday", mk: "Понеделник", aliases: ["monday", "mon", "понеделник"] },
-  { key: "tuesday", schema: "Tuesday", en: "Tuesday", mk: "Вторник", aliases: ["tuesday", "tue", "вторник"] },
-  { key: "wednesday", schema: "Wednesday", en: "Wednesday", mk: "Среда", aliases: ["wednesday", "wed", "среда"] },
-  { key: "thursday", schema: "Thursday", en: "Thursday", mk: "Четврток", aliases: ["thursday", "thu", "четврток"] },
-  { key: "friday", schema: "Friday", en: "Friday", mk: "Петок", aliases: ["friday", "fri", "петок"] },
-  { key: "saturday", schema: "Saturday", en: "Saturday", mk: "Сабота", aliases: ["saturday", "sat", "сабота"] },
-  { key: "sunday", schema: "Sunday", en: "Sunday", mk: "Недела", aliases: ["sunday", "sun", "недела"] },
+  { key: "monday", schema: "Monday", en: "Monday", mk: "Понеделник", el: "Δευτέρα", elOn: "τη Δευτέρα", aliases: ["monday", "mon", "понеделник"] },
+  { key: "tuesday", schema: "Tuesday", en: "Tuesday", mk: "Вторник", el: "Τρίτη", elOn: "την Τρίτη", aliases: ["tuesday", "tue", "вторник"] },
+  { key: "wednesday", schema: "Wednesday", en: "Wednesday", mk: "Среда", el: "Τετάρτη", elOn: "την Τετάρτη", aliases: ["wednesday", "wed", "среда"] },
+  { key: "thursday", schema: "Thursday", en: "Thursday", mk: "Четврток", el: "Πέμπτη", elOn: "την Πέμπτη", aliases: ["thursday", "thu", "четврток"] },
+  { key: "friday", schema: "Friday", en: "Friday", mk: "Петок", el: "Παρασκευή", elOn: "την Παρασκευή", aliases: ["friday", "fri", "петок"] },
+  { key: "saturday", schema: "Saturday", en: "Saturday", mk: "Сабота", el: "Σάββατο", elOn: "το Σάββατο", aliases: ["saturday", "sat", "сабота"] },
+  { key: "sunday", schema: "Sunday", en: "Sunday", mk: "Недела", el: "Κυριακή", elOn: "την Κυριακή", aliases: ["sunday", "sun", "недела"] },
 ] as const;
 
 export type DayKey = (typeof WEEK)[number]["key"];
@@ -197,12 +197,14 @@ export function openingHoursSpecification(week: WeekHours | null) {
   });
 }
 
-export function dayLabel(day: DayKey, lang: "en" | "mk"): string {
+export function dayLabel(day: DayKey, lang: "en" | "mk" | "el"): string {
   return WEEK.find((d) => d.key === day)![lang];
 }
 
 /** "Отвора утре во 08:00" */
-export function opensText(next: { inDays: number; day: DayKey; opens: string }, lang: "en" | "mk"): string {
+export function opensText(next: { inDays: number; day: DayKey; opens: string }, lang: "en" | "mk" | "el"): string {
+  // Greek: "στη 01:30" for one o'clock, "στις" for every other hour; the day takes its own article ("το Σάββατο").
+  if (lang === "el") return `Ανοίγει ${next.inDays === 0 ? "σήμερα" : next.inDays === 1 ? "αύριο" : WEEK.find((d) => d.key === next.day)!.elOn} ${/^0?1:/.test(next.opens) ? "στη" : "στις"} ${next.opens}`;
   if (lang === "en") return `Opens ${next.inDays === 0 ? "today" : next.inDays === 1 ? "tomorrow" : `on ${dayLabel(next.day, lang)}`} at ${next.opens}`;
   return `Отвора ${next.inDays === 0 ? "денес" : next.inDays === 1 ? "утре" : `во ${dayLabel(next.day, lang).toLowerCase()}`} во ${next.opens}`;
 }

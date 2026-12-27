@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { supabase } from "@/lib/supabase";
 import { locales } from "@/lib/i18n";
+import { pageLocales } from "@/lib/greek-pages";
 import { NEW_YEAR_PATH } from "@/lib/new-year";
 import { SITEMAP_SECTIONS, bulkStamps, imageUrl, languageAlternates, pageUrl } from "@/lib/seo";
 
@@ -14,10 +15,10 @@ export async function generateSitemaps() {
   return SITEMAP_SECTIONS.map((id) => ({ id }));
 }
 
-/** One entry per locale, each listing every language version (hreflang) and its images. */
+/** One entry per language the page exists in, each listing every language version (hreflang) and its images. */
 function localized(path: string, opts: Omit<Entry, "url" | "alternates">): Entry[] {
   const languages = languageAlternates(path);
-  return locales.map((l) => ({ url: pageUrl(l, path), alternates: { languages }, ...opts }));
+  return pageLocales(path, locales).map((l) => ({ url: pageUrl(l, path), alternates: { languages }, ...opts }));
 }
 
 function images(row: Record<string, unknown>): string[] | undefined {

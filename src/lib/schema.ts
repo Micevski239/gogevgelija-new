@@ -89,10 +89,11 @@ export function mobileAppJsonLd(lang: Locale) {
     offers: { "@type": "Offer", price: "0", priceCurrency: "MKD" },
     downloadUrl: [APP_STORE_URL, PLAY_STORE_URL],
     publisher: { "@id": ORG_ID },
-    description:
-      lang === "mk"
-        ? "Локален водич за Гевгелија: места, настани, промоции и туризам."
-        : "Local guide to Gevgelija: places, events, promotions and tourism.",
+    description: {
+      mk: "Локален водич за Гевгелија: места, настани, промоции и туризам.",
+      en: "Local guide to Gevgelija: places, events, promotions and tourism.",
+      el: "Τοπικός οδηγός για τη Γευγελή: μέρη, εκδηλώσεις, προσφορές και τουρισμός.",
+    }[lang],
   };
 }
 

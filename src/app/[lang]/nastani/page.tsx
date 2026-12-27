@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { isLocale } from "@/lib/i18n";
+import { isFullLocale } from "@/lib/i18n";
 import { getAllEvents } from "@/lib/content";
 import { NEW_YEAR_PATH, newYearOf, newYearProgram } from "@/lib/new-year";
 import { pageMetadata } from "@/lib/seo";
@@ -17,7 +17,7 @@ export const revalidate = 3600;
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;
-  if (!isLocale(lang)) return {};
+  if (!isFullLocale(lang)) return {};
   const events = await getAllEvents(lang);
   const upcoming = events.filter((e) => !e.past);
   const mk = lang === "mk";
@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
 
 export default async function EventsPage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
-  if (!isLocale(lang)) notFound();
+  if (!isFullLocale(lang)) notFound();
   const t = ui(lang);
   const mk = lang === "mk";
   const events = await getAllEvents(lang);

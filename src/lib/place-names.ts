@@ -1,5 +1,5 @@
 import type { ListingDetail } from "./content";
-import type { Locale } from "./i18n";
+import type { FullLocale, Locale } from "./i18n";
 
 /**
  * Places that try the new search title since 28.12.2026: the name in Latin and in Cyrillic, then only what the page
@@ -27,7 +27,7 @@ const WORDS = {
 };
 
 /** What the page really shows, at most three, in the order people search for them. */
-function facts(place: Place, lang: Locale): string {
+function facts(place: Place, lang: FullLocale): string {
   const w = WORDS[lang];
   const list = [place.menu.length > 0 && w.menu, place.phoneNumber && w.phone, place.hours && w.hours].filter(Boolean) as string[];
   if (list.length < 2 && (place.address || place.googleMapsUrl)) list.push(w.location);
@@ -42,7 +42,8 @@ const namesCity = (name: string) => /gevgelija|гевгелија/i.test(name);
  * so when the whole title is longer the Cyrillic name is left out of it: it stays in the description and is the page's heading.
  */
 export function trialMeta(place: Place, lang: Locale, factsSentence: string): { title: string; description: string } | null {
-  if (!TRIAL.has(place.slug)) return null;
+  // The trial compares the Latin and the Cyrillic name; a Greek page has only the Latin one.
+  if (lang === "el" || !TRIAL.has(place.slug)) return null;
   const w = WORDS[lang];
   const latin = lang === "mk" ? place.altTitle : place.title;
   if (!latin) return null;

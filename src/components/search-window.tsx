@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useTransition } from "react";
 import type { Locale } from "@/lib/i18n";
+import { localPath } from "@/lib/greek-pages";
 import { ui } from "@/lib/ui";
 import { CategoryLinks, MENU_ROW } from "./blocks";
 import { CloseIcon, InfoIcon, SearchIcon } from "./icons";
@@ -13,6 +14,7 @@ type Cat = { id: number; slug: string; name: string };
 const copy = {
   mk: { search: "Пребарај", placeholder: "Ресторан, кафе, хотел, настан…", guide: "Водич за Гевгелија", categories: "Категории" },
   en: { search: "Search", placeholder: "Restaurant, café, hotel, event…", guide: "Gevgelija visitor guide", categories: "Categories" },
+  el: { search: "Αναζήτηση", placeholder: "Εστιατόριο, καφέ, ξενοδοχείο…", guide: "Οδηγός επισκέπτη", categories: "Κατηγορίες" },
 };
 
 /**
@@ -43,11 +45,11 @@ export default function SearchWindow({ lang, categories, wanted, onClose }: { la
   }, [going, onClose]);
 
   const links = [
-    { href: `/${lang}/otvoreno-sega`, label: t.nav.openNow },
-    { href: `/${lang}/nastani`, label: t.nav.events },
-    { href: `/${lang}/promocii`, label: t.nav.promotions },
-    { href: `/${lang}/vodic`, label: c.guide },
-    ...categories.map((cat) => ({ href: `/${lang}/kategorija/${cat.slug}`, label: cat.name })),
+    { href: localPath(lang, "/otvoreno-sega"), label: t.nav.openNow },
+    { href: localPath(lang, "/nastani"), label: t.nav.events },
+    { href: localPath(lang, "/promocii"), label: t.nav.promotions },
+    { href: localPath(lang, "/vodic"), label: c.guide },
+    ...categories.map((cat) => ({ href: localPath(lang, `/kategorija/${cat.slug}`), label: cat.name })),
   ];
 
   return (
@@ -63,13 +65,13 @@ export default function SearchWindow({ lang, categories, wanted, onClose }: { la
       <div className="flex items-start justify-center px-3 pt-3 max-md:px-4 max-md:pt-2.5 md:pt-[12vh]">
         <div ref={panel} className="w-full max-w-2xl overflow-hidden rounded-card bg-white text-foreground shadow-2xl">
           <form
-            action={`/${lang}/prebaruvanje`}
+            action={localPath(lang, "/prebaruvanje")}
             onSubmit={(e) => {
               e.preventDefault();
               const q = new FormData(e.currentTarget).get("q")?.toString().trim();
               if (!q) return;
               sent.current = true;
-              go(() => router.push(`/${lang}/prebaruvanje?q=${encodeURIComponent(q)}`));
+              go(() => router.push(localPath(lang, `/prebaruvanje?q=${encodeURIComponent(q)}`)));
             }}
             aria-busy={going}
             className="flex items-center gap-3 border-b border-border px-5 transition max-md:pr-2.5 max-md:aria-busy:opacity-50"
@@ -83,7 +85,7 @@ export default function SearchWindow({ lang, categories, wanted, onClose }: { la
           </form>
           <div className="px-5 py-3 md:hidden">
             <CategoryLinks lang={lang} categories={wanted} label={c.categories} />
-            <Link href={`/${lang}/vodic`} className={`${MENU_ROW} mt-2 border-t border-border pt-2`}><InfoIcon size={20} className="shrink-0 text-accent" />{c.guide}</Link>
+            <Link href={localPath(lang, "/vodic")} className={`${MENU_ROW} mt-2 border-t border-border pt-2`}><InfoIcon size={20} className="shrink-0 text-accent" />{c.guide}</Link>
           </div>
           <div className="p-5 max-md:hidden">
             <ul className="flex flex-wrap gap-2">
@@ -91,7 +93,7 @@ export default function SearchWindow({ lang, categories, wanted, onClose }: { la
                 <li key={l.href}><Link href={l.href} className="inline-flex min-h-10 items-center rounded-full border border-border px-4 text-sm font-medium transition hover:border-accent hover:text-accent max-xl:min-h-11">{l.label}</Link></li>
               ))}
               {wanted.filter((cat) => !categories.includes(cat)).map((cat) => (
-                <li key={cat.id} className="xl:hidden"><Link href={`/${lang}/kategorija/${cat.slug}`} className="inline-flex min-h-11 items-center rounded-full border border-border px-4 text-sm font-medium">{cat.name}</Link></li>
+                <li key={cat.id} className="xl:hidden"><Link href={localPath(lang, `/kategorija/${cat.slug}`)} className="inline-flex min-h-11 items-center rounded-full border border-border px-4 text-sm font-medium">{cat.name}</Link></li>
               ))}
             </ul>
           </div>

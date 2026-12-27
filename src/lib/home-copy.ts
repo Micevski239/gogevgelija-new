@@ -30,6 +30,7 @@ const mk = {
   tourAll: "Целиот водич",
   tourOpen: "Отвори го водичот",
   tourCamerasSub: "Камери, Богородица",
+  tourPractical: "Практично",
   tourPracticalSub: "Пари, превоз, итни броеви",
 };
 
@@ -64,9 +65,49 @@ const en: HomeCopy = {
   tourAll: "Full guide",
   tourOpen: "Open the guide",
   tourCamerasSub: "Cameras, Bogorodica",
+  tourPractical: "Practical",
   tourPracticalSub: "Money, transport, emergency numbers",
 };
 
+/**
+ * Greek says only what the Greek pages have: no events and deals in the title, and the guide tiles lead to the Greek
+ * guides. The last tile is the guide for visitors from Greece, in place of the practical part of the visitor guide.
+ */
+const el: HomeCopy = {
+  metaTitle: "GoGevgelija: εστιατόρια, καταστήματα και διαμονή στη Γευγελή",
+  metaDescription:
+    "Όλη η Γευγελή σε ένα μέρος: εστιατόρια, καφέ, ξενοδοχεία, καταστήματα, οδοντίατροι και βενζινάδικα, με ωράρια και οδηγίες διαδρομής. Δωρεάν εφαρμογή για iOS και Android.",
+  heroTitle: "Ανακαλύψτε τα καλύτερα της Γευγελής",
+  heroBody: "Εστιατόρια, καφέ, διαμονή και καταστήματα στην πόλη, με ωράρια και οδηγίες διαδρομής.",
+  borderLive: "Ζωντανές κάμερες συνόρων",
+  dealsTitle: "Προσφορές τώρα",
+  closesIn: (m: number) => `κλείνει σε ${m} ${m === 1 ? "λεπτό" : "λεπτά"}`,
+  until: (t: string) => `έως ${t}`,
+  allDay: "24 ώρες",
+  openNoTime: "Ανοιχτό",
+  appTitle: "Η Γευγελή στην τσέπη σας",
+  appBody: "Αποθηκεύστε αγαπημένα μέρη, δηλώστε συμμετοχή σε εκδηλώσεις και χρησιμοποιήστε εκπτωτικούς κωδικούς. Η εφαρμογή είναι στα αγγλικά, χωρίς διαφημίσεις.",
+  appScreensAlt: "Οθόνες από την εφαρμογή GoGevgelija",
+  appQr: "Σαρώστε με το κινητό για να κατεβάσετε την εφαρμογή",
+  chipsLabel: "Δημοφιλείς κατηγορίες",
+  categoriesShort: "Κατηγορίες",
+  upcomingTitle: "Επερχόμενες εκδηλώσεις",
+  tourTitle: "Τουριστικός οδηγός",
+  tourTitleCity: "για τη Γευγελή",
+  tourBody: "Σύνορα, διαμονή, φαγητό, οδοντίατροι και αγορές.",
+  tourStay: "Διαμονή",
+  tourFood: "Φαγητό και καφές",
+  tourDental: "Οδοντιατρεία",
+  tourShop: "Αγορές",
+  tourAll: "Όλοι οι οδηγοί",
+  tourOpen: "Δείτε τους οδηγούς",
+  tourCamerasSub: "Κάμερες, Bogorodica",
+  tourPractical: "Από την Ελλάδα",
+  tourPracticalSub: "Έγγραφα, καύσιμα, τελωνείο",
+};
+
+const copy: Record<Locale, HomeCopy> = { mk, en, el };
+
 export function homeCopy(lang: Locale): HomeCopy {
-  return lang === "mk" ? mk : en;
+  return copy[lang];
 }

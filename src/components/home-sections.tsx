@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import type { Locale } from "@/lib/i18n";
+import { localPath } from "@/lib/greek-pages";
 import { homeCopy } from "@/lib/home-copy";
 import { BORDER_CAMERAS_URL } from "@/lib/site";
 import { CategoryChips, Container, HERO_WASH, PanelPhoto, SearchForm, SectionHeading, StoreButtons } from "./blocks";
@@ -9,7 +10,7 @@ import PhotoByDevice from "./photo-by-device";
 import { GuideTile } from "./tiles";
 import { BedIcon, CameraIcon, ForkIcon, InfoIcon, ShopIcon, ToothIcon } from "./icons";
 import type { BlogCard } from "@/lib/content";
-import { guideCopy, placesCount } from "@/lib/visitor-guide";
+import { placesCount } from "@/lib/visitor-guide";
 
 /** App download: one centred red panel, real screens from the app with the home screen in the middle. */
 export function AppShowcase({ lang }: { lang: Locale }) {
@@ -76,19 +77,21 @@ export function HomeHero({ lang, chips }: { lang: Locale; chips: { id: number; s
  */
 export function TourGuide({ lang, guides, counts }: { lang: Locale; guides: BlogCard[]; counts: Record<string, number> }) {
   const c = homeCopy(lang);
-  const g = guideCopy(lang);
+  const el = lang === "el";
   const count = (slug: string) => (counts[slug] ? placesCount(counts[slug], lang) : null);
   const tiles = [
     { href: BORDER_CAMERAS_URL, label: c.borderLive, sub: c.tourCamerasSub, icon: CameraIcon, external: true },
-    { href: `/${lang}/kategorija/sleep-rest`, label: c.tourStay, sub: count("sleep-rest"), icon: BedIcon, category: true },
-    { href: `/${lang}/kategorija/food`, label: c.tourFood, sub: count("food"), icon: ForkIcon, category: true },
-    { href: `/${lang}/kategorija/dental-clinic`, label: c.tourDental, sub: count("dental-clinic"), icon: ToothIcon, category: true },
-    { href: `/${lang}/kategorija/shopping-mall`, label: c.tourShop, sub: count("shopping-mall"), icon: ShopIcon, category: true },
-    { href: `/${lang}/vodic#prakticno`, label: g.practical, sub: c.tourPracticalSub, icon: InfoIcon },
+    { href: localPath(lang, "/kategorija/sleep-rest"), label: c.tourStay, sub: count("sleep-rest"), icon: BedIcon, category: true },
+    { href: localPath(lang, "/kategorija/food"), label: c.tourFood, sub: count("food"), icon: ForkIcon, category: true },
+    { href: localPath(lang, "/kategorija/dental-clinic"), label: c.tourDental, sub: count("dental-clinic"), icon: ToothIcon, category: true },
+    { href: localPath(lang, "/kategorija/shopping-mall"), label: c.tourShop, sub: count("shopping-mall"), icon: ShopIcon, category: true },
+    // Greek has no visitor guide page; its sixth tile opens the guide written for visitors from Greece.
+    { href: localPath(lang, el ? "/blog/gevgelija-for-visitors-from-greece" : "/vodic#prakticno"), label: c.tourPractical, sub: c.tourPracticalSub, icon: InfoIcon },
   ];
+  const all = localPath(lang, el ? "/blog" : "/vodic");
   return (
     <Container as="section" className="flex flex-col gap-5 md:gap-10">
-      <SectionHeading title={<>{c.tourTitle}<span className="max-md:hidden"> {c.tourTitleCity}</span></>} subtitle={c.tourBody} subtitleClass="max-md:hidden" href={`/${lang}/vodic`} linkLabel={c.tourAll} />
+      <SectionHeading title={<>{c.tourTitle}<span className="max-md:hidden"> {c.tourTitleCity}</span></>} subtitle={c.tourBody} subtitleClass="max-md:hidden" href={all} linkLabel={c.tourAll} />
       {guides.length > 0 && (
         <ul className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:justify-center md:gap-5 md:overflow-visible md:px-0 xl:grid xl:grid-cols-3 xl:gap-6">
           {guides.map((p) => (
@@ -110,7 +113,7 @@ export function TourGuide({ lang, guides, counts }: { lang: Locale; guides: Blog
         ))}
       </ul>
       <div className="hidden justify-center md:flex">
-        <Link href={`/${lang}/vodic`} className="inline-flex min-h-12 items-center gap-2 rounded-full bg-accent px-6 text-base font-bold text-white transition hover:bg-accent-strong">{c.tourOpen}</Link>
+        <Link href={all} className="inline-flex min-h-12 items-center gap-2 rounded-full bg-accent px-6 text-base font-bold text-white transition hover:bg-accent-strong">{c.tourOpen}</Link>
       </div>
     </Container>
   );

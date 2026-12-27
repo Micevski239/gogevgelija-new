@@ -16,9 +16,9 @@ export const FACEBOOK_URL = "https://www.facebook.com/gogevgelija1";
 export const BORDER_CAMERAS_URL = "https://roads.org.mk/patna-mreza/video-kameri/";
 
 export const CITY = {
-  name: { en: "Gevgelija", mk: "Гевгелија" },
+  name: { en: "Gevgelija", mk: "Гевгелија", el: "Γευγελή" },
   postalCode: "1480",
   country: "MK",
-  region: { en: "Southeastern Region", mk: "Југоисточен регион" },
+  region: { en: "Southeastern Region", mk: "Југоисточен регион", el: "Νοτιοανατολική Περιφέρεια" },
   geo: { latitude: 41.1392, longitude: 22.5025 },
 } as const;
