@@ -1,12 +1,8 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { defaultLocale, locales, type Locale } from "@/lib/i18n";
+import { LOCALE_COOKIE, defaultLocale, isLocale, locales, type Locale } from "@/lib/i18n";
 
-const COOKIE_NAME = "NEXT_LOCALE";
-
-function parseAcceptLanguage(header: string | null): Locale {
-  if (!header) return defaultLocale;
-
+function parseAcceptLanguage(header: string): Locale {
   const tags = header
     .split(",")
     .map((part) => {
@@ -20,9 +16,18 @@ function parseAcceptLanguage(header: string | null): Locale {
 
   for (const { tag } of tags) {
     const base = tag.split("-")[0];
-    if ((locales as readonly string[]).includes(base)) return base as Locale;
+    if (isLocale(base)) return base;
   }
   return defaultLocale;
+}
+
+/**
+ * Crawlers such as Googlebot send no Accept-Language header. They get the Macedonian
+ * version, because most searches for the city come from North Macedonia. A browser that
+ * sends a header with no supported language (Greek, Serbian, ...) still gets English.
+ */
+function localeFromHeader(header: string | null): Locale {
+  return header ? parseAcceptLanguage(header) : "mk";
 }
 
 export function proxy(request: NextRequest) {
@@ -33,25 +38,26 @@ export function proxy(request: NextRequest) {
   );
   if (hasLocale) return;
 
-  const cookieLocale = request.cookies.get(COOKIE_NAME)?.value;
+  const cookieLocale = request.cookies.get(LOCALE_COOKIE.name)?.value;
   const locale: Locale =
-    cookieLocale && (locales as readonly string[]).includes(cookieLocale)
-      ? (cookieLocale as Locale)
-      : parseAcceptLanguage(request.headers.get("accept-language"));
+    cookieLocale && isLocale(cookieLocale)
+      ? cookieLocale
+      : localeFromHeader(request.headers.get("accept-language"));
 
   const url = request.nextUrl.clone();
   url.pathname = `/${locale}${pathname === "/" ? "" : pathname}`;
   const response = NextResponse.redirect(url);
-  response.cookies.set(COOKIE_NAME, locale, {
+  response.cookies.set(LOCALE_COOKIE.name, locale, {
     path: "/",
-    maxAge: 60 * 60 * 24 * 365,
+    maxAge: LOCALE_COOKIE.maxAge,
     sameSite: "lax",
   });
   return response;
 }
 
+// Paths that already start with /mk or /en are skipped: the proxy would only return, but every call bills CPU.
 export const config = {
   matcher: [
-    "/((?!_next|api|favicon.ico|screens|.*\\.(?:svg|png|jpg|jpeg|gif|webp|avif|ico)).*)",
+    "/((?!mk(?:/|$)|en(?:/|$)|_next|api|get-app|favicon.ico|sitemap.xml|robots.txt|manifest.webmanifest|screens|.*\\.(?:svg|png|jpg|jpeg|gif|webp|avif|ico|txt|xml)).*)",
   ],
 };

@@ -1,15 +1,25 @@
 @import "tailwindcss";
+@import "lenis/dist/lenis.css";
 
+/* Colours from the app (app/src/contexts/ThemeContext.tsx): white ground, brand red. */
 :root {
   --background: #ffffff;
-  --foreground: #0f0f10;
-  --muted: #6b6b70;
-  --border: #ececee;
-  --surface: #f5f5f7;
+  --foreground: #111111;
+  --muted: #5f6368;
+  --border: #e5e7eb;
+  --surface: #f8f9fa;
+  --surface-2: #f3f4f6;
   --accent: #b91c1c;
-  --accent-soft: #fee2e2;
   --accent-strong: #991b1b;
+  --accent-soft: #fee2e2;
+  --open: #065f46;
+  --open-soft: #d1fae5;
+  /* The phone's bottom bar (mobile-tabbar.tsx). The menu ends where it starts. */
+  --tabbar: calc(62px + env(safe-area-inset-bottom, 0px));
 }
+
+/* A phone lying on its side: a window lower than its own pictures. */
+@custom-variant low (@media (max-width: 1279px) and (max-height: 500px));
 
 @theme inline {
   --color-background: var(--background);
@@ -17,43 +27,106 @@
   --color-muted: var(--muted);
   --color-border: var(--border);
   --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
   --color-accent: var(--accent);
-  --color-accent-soft: var(--accent-soft);
   --color-accent-strong: var(--accent-strong);
-  --font-sans: var(--font-inter);
-  --font-display: var(--font-display);
+  --color-accent-soft: var(--accent-soft);
+  --color-open: var(--open);
+  --color-open-soft: var(--open-soft);
+  --font-sans: var(--font-roboto), system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
-.font-display {
-  font-family: var(--font-display), Georgia, "Times New Roman", serif;
-  font-variation-settings: "opsz" 144, "SOFT" 50;
-  letter-spacing: -0.025em;
+/* The type scale: ten sizes, the only ones on the site (perf-guards.test.ts checks). Text without a name is base. 1rem is 15.2px here, see html below.
+   xs badges, sm small text, base text and buttons, lg card titles and long text, xl and 3xl section titles (phone, wider),
+   2xl, 4xl and 5xl page titles (phone, tablet, computer), 3xl, 5xl and 6xl the home title. */
+@theme {
+  --text-*: initial;
+  --text-xs: calc(12rem / 15.2);
+  --text-xs--line-height: 1.35;
+  --text-sm: calc(13rem / 15.2);
+  --text-sm--line-height: 1.45;
+  --text-base: calc(15rem / 15.2);
+  --text-base--line-height: 1.5;
+  --text-lg: calc(18rem / 15.2);
+  --text-lg--line-height: 1.5;
+  --text-xl: calc(24rem / 15.2);
+  --text-xl--line-height: 1.15;
+  --text-2xl: calc(28rem / 15.2);
+  --text-2xl--line-height: 1.1;
+  --text-3xl: calc(32rem / 15.2);
+  --text-3xl--line-height: 1.1;
+  --text-4xl: calc(40rem / 15.2);
+  --text-4xl--line-height: 1.1;
+  --text-5xl: calc(48rem / 15.2);
+  --text-5xl--line-height: 1.06;
+  --text-6xl: calc(64rem / 15.2);
+  --text-6xl--line-height: 1.04;
+  /* Two sizes that are not a choice: under 16px an iPhone zooms into a field, and five names have to fit the phone's bottom bar. */
+  --text-field: max(16px, calc(16rem / 15.2));
+  --text-tab: 11px;
 }
 
-html,
+/* One radius for panels and cards, one for small thumbnails, one shadow. Sections share one vertical rhythm. */
+@theme {
+  --radius-card: 20px;
+  --radius-thumb: 12px;
+  --shadow-card: 0 1px 2px rgba(17, 17, 17, 0.06), 0 8px 24px -12px rgba(17, 17, 17, 0.12);
+}
+
+html {
+  /* 5% under the browser default: type and every rem-based space scale down together. */
+  font-size: 95%;
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: 88px; /* sticky header */
+}
+
+/* A phone lying on its side: nothing under the camera cutout. Zero everywhere else. */
+main,
+footer {
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+/* A finger gets an answer at once: what it presses fades a little, as in the app. */
+@media (hover: none) {
+  :is(a, button, summary):active {
+    opacity: 0.6;
+  }
+}
+
+@media (max-width: 359px) {
+  :root {
+    --text-tab: 10px;
+  }
+}
+
+@media (max-width: 1279px) {
+  /* The page behind an open window stands still. */
+  html:has(dialog[open], #mobile-menu) {
+    overflow: hidden;
+  }
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: var(--text-base--line-height);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-html.lenis,
-html.lenis body {
-  height: auto;
+h1,
+h2,
+h3 {
+  text-wrap: balance;
 }
 
-.lenis.lenis-smooth {
-  scroll-behavior: auto !important;
-}
-
-.lenis.lenis-smooth [data-lenis-prevent] {
-  overscroll-behavior: contain;
-}
-
-.lenis.lenis-stopped {
-  overflow: clip;
+h1,
+h2 {
+  font-weight: 700;
+  letter-spacing: -0.025em;
 }
 
 ::selection {
@@ -61,11 +134,142 @@ html.lenis body {
   color: #fff;
 }
 
-.hide-scrollbar::-webkit-scrollbar {
+/* In a layer, so a field that shows its focus in another way (the search boxes) can switch the frame off. */
+@layer base {
+  :focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+/* Grid items default to min-width:auto, so one long unbreakable line (a truncated name,
+   a badge) can stretch a single-column grid past the phone screen. Let them shrink. */
+.grid > * {
+  min-width: 0;
+}
+
+/* Disclosure rows (FAQ, collapsed lists) get a full-size tap target. */
+summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  list-style: none;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary::after {
+  content: "+";
+  margin-left: auto;
+  padding-left: 1rem;
+  font-size: var(--text-xl);
+  font-weight: 500;
+  line-height: 1;
+}
+details[open] > summary::after {
+  content: "–";
+}
+
+/* TileGrid (tiles.tsx) below 1280px; on a computer it is a plain grid. */
+@layer components {
+  @media (max-width: 1279px) {
+    /* Centred rows with --cols tiles in each. */
+    .tiles {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .tiles > li {
+      /* The 0.1px keeps a full row from breaking when the browser rounds up. */
+      width: calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols) - 0.1px);
+    }
+  }
+  @media (max-width: 639px) {
+    /* One row you swipe, edge to edge, with the next tile peeking in. */
+    .tiles-row {
+      display: flex;
+      flex-wrap: nowrap;
+      justify-content: flex-start;
+      margin-inline: -1rem;
+      padding-inline: 1rem;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: 1rem;
+      scrollbar-width: none;
+    }
+    .tiles-row > li {
+      width: var(--row, 44%);
+      flex-shrink: 0;
+      scroll-snap-align: start;
+    }
+    /* A list with a line between the rows. */
+    .tiles-list {
+      display: block;
+    }
+    .tiles-list > li {
+      width: auto;
+    }
+    .tiles-list > li + li {
+      border-top: 1px solid var(--border);
+    }
+  }
+}
+/* Two per row, and an odd last one takes the whole row: its picture stays the same size, its text stands beside it.
+   Outside the layer, because it has to win over the tile's own classes. */
+@media (max-width: 639px) {
+  .tiles-pairs > li:last-child:nth-child(odd) {
+    width: 100%;
+  }
+  .tiles-pairs > li:last-child:nth-child(odd) > a {
+    flex-direction: row;
+    align-items: center;
+  }
+  .tiles-pairs > li:last-child:nth-child(odd) > a > span:first-child {
+    width: calc((100% - var(--gap)) / 2);
+    flex-shrink: 0;
+  }
+  .tiles-pairs > li:last-child:nth-child(odd) h3 {
+    -webkit-line-clamp: 5;
+  }
+}
+
+/* A long list on a phone (show-more.tsx): the first tiles and a button; every link stays in the page. */
+@media (max-width: 767px) {
+  html.js [data-more="12"] li:nth-child(n + 13),
+  html.js [data-more="4"] li:nth-child(n + 5) {
+    display: none;
+  }
+}
+html:not(.js) [data-more] > button {
   display: none;
 }
 
+/* Long-form text from the CMS (blog posts, descriptions). */
+.prose-content p + p {
+  margin-top: 1em;
+}
+
+/* Scroll reveal: hidden only when JS is on (html.js) and the element has not entered view yet. Not on a phone or a tablet: on a
+   slow connection the visitor would scroll into white before the scripts are there. */
+@media (min-width: 1280px) {
+  html.js [data-reveal]:not(.in) {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0);
+  }
+  /* A link to a section inside it stops where the section will stand once it has moved up. */
+  html.js [data-reveal]:not(.in) [id] {
+    scroll-margin-top: 24px;
+  }
+}
+[data-reveal] {
+  transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 @media (prefers-reduced-motion: reduce) {
+  html.js [data-reveal]:not(.in) {
+    opacity: 1;
+    transform: none;
+  }
   *,
   *::before,
   *::after {
@@ -75,3 +279,36 @@ html.lenis body {
     scroll-behavior: auto !important;
   }
 }
+
+/* Opening splash (layout.tsx): white screen, the logo zooms in with the name under it, then everything zooms
+   past the viewer and fades, revealing the page. Pure CSS so it never blocks the page; once per visit. */
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: none;
+  place-items: center;
+  background: #fff;
+  pointer-events: none;
+  animation: splash-out 0.55s cubic-bezier(0.7, 0, 0.84, 0) 1.15s forwards;
+}
+.splash-mark {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  animation: splash-in 0.75s cubic-bezier(0.16, 1, 0.3, 1) both, splash-through 0.55s cubic-bezier(0.7, 0, 0.84, 0) 1.15s forwards;
+}
+.splash-name {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--foreground, #111);
+  animation: splash-name 0.6s ease-out 0.35s both;
+}
+@keyframes splash-in { from { transform: scale(0.35); opacity: 0; filter: blur(10px); } to { transform: scale(1); opacity: 1; filter: blur(0); } }
+@keyframes splash-name { from { transform: translateY(10px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes splash-through { to { transform: scale(9); opacity: 0; } }
+@keyframes splash-out { to { opacity: 0; visibility: hidden; } }
+html.splash-on .splash { display: grid; }
+@media (prefers-reduced-motion: reduce) { .splash { display: none; } }

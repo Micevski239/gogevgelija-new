@@ -39,9 +39,3 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
-
-# local notes
-.superpowers/
-AGENTS.md
-CLAUDE.md
-docs/superpowers/

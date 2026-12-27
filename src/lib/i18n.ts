@@ -1,18 +1,11 @@
-import type { Dictionary } from "./dictionaries/types";
-import en from "./dictionaries/en";
-import mk from "./dictionaries/mk";
-
-export const locales = ["en", "mk"] as const;
+export const locales = ["mk", "en"] as const;
 export type Locale = (typeof locales)[number];
 
 export const defaultLocale: Locale = "en";
 
-const dictionaries: Record<Locale, Dictionary> = { en, mk };
+/** The cookie that remembers the visitor's language. maxAge is one year in seconds (60 * 60 * 24 * 365). */
+export const LOCALE_COOKIE = { name: "NEXT_LOCALE", maxAge: 31536000 } as const;
 
 export function isLocale(value: string): value is Locale {
   return (locales as readonly string[]).includes(value);
-}
-
-export function getDictionary(locale: Locale): Dictionary {
-  return dictionaries[locale];
 }
