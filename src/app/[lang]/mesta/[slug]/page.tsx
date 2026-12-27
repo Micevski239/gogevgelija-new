@@ -13,7 +13,7 @@ import { Breadcrumbs, Container, Section } from "@/components/blocks";
 import { AppStrip } from "@/components/page-ui";
 import PhotoGallery from "@/components/photo-gallery";
 import { CheckList, ColSection, MenuList, PlaceInfoCard, placeCopy } from "@/components/place-detail-ui";
-import { EventTile, PlaceTile, PromoTile, TileGrid, WIDE_SIZES } from "@/components/tiles";
+import { EventTile, GuideList, GuideTile, PlaceTile, PromoTile, TileGrid, WIDE_SIZES } from "@/components/tiles";
 import JsonLd from "@/components/json-ld";
 import { WhileUpcoming, WhileValid } from "@/components/live-status";
 import { TrackContent } from "@/components/track";
@@ -59,7 +59,7 @@ export default async function ListingPage({ params }: { params: Promise<{ lang: 
     if (LEFT[slug]) redirect(`/${lang}${LEFT[slug]}`);
     notFound();
   }
-  const { promotions, events, similar, mixed } = await getListingRelations(listing, lang);
+  const { promotions, events, guides, similar, mixed } = await getListingRelations(listing, lang);
   const t = ui(lang);
   const c = placeCopy(lang);
   const mk = lang === "mk";
@@ -156,6 +156,12 @@ export default async function ListingPage({ params }: { params: Promise<{ lang: 
       {similar.length > 0 && listing.category && (
         <Section title={categoryTitle} href={`/${lang}/kategorija/${listing.category.slug}`} linkLabel={t.seeAll} below={mixed ? { title: lang === "mk" ? "Други места во Гевгелија" : "More places in Gevgelija", href: `/${lang}/mesta` } : undefined}>
           <TileGrid count={similar.length} phone="row">{similar.map((l) => <li key={l.id}><PlaceTile small listing={l} lang={lang} line={mixed ? "mixed" : "address"} /></li>)}</TileGrid>
+        </Section>
+      )}
+
+      {guides.length > 0 && (
+        <Section title={t.guidesHere} href={guides.length > 4 ? `/${lang}/blog` : undefined} linkLabel={t.seeAll}>
+          <GuideList few={guides.length > 3} count={guides.length > 3 ? 0 : guides.length}>{guides.slice(0, 4).map((p) => <li key={p.id}><GuideTile post={p} lang={lang} row /></li>)}</GuideList>
         </Section>
       )}
 

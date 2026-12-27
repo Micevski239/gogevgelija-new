@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { alternateLocales, bulkStamps, gluedTopPage, pageMetadata, withoutGluedDigit } from "./seo";
+import { alternateLocales, bulkStamps, gluedTopPage, pageMetadata, rotated, withoutGluedDigit } from "./seo";
 
 // Characterization tests: they pin today's canonical, hreflang and Open Graph output,
 // so a refactor of the URL builders cannot change it.
@@ -116,5 +116,14 @@ describe("bulkStamps", () => {
   it("keeps a time shared by a few rows edited together", () => {
     const stamps = bulkStamps([row(edit), row(edit), row(edit), row("a"), row("b"), row("c"), row("d")]);
     expect(stamps.size).toBe(0);
+  });
+});
+
+describe("rotated", () => {
+  it("begins at the given item and wraps round, keeping every item once", () => {
+    expect(rotated([1, 2, 3, 4], 1)).toEqual([2, 3, 4, 1]);
+    expect(rotated([1, 2, 3, 4], 6)).toEqual([3, 4, 1, 2]);
+    expect(rotated([1, 2, 3, 4], 0)).toEqual([1, 2, 3, 4]);
+    expect(rotated([], 3)).toEqual([]);
   });
 });

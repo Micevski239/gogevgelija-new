@@ -3,7 +3,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import type { Metadata } from "next";
 import { isLocale } from "@/lib/i18n";
 import { getAllBlogPosts, getBlogPostBySlug } from "@/lib/content";
-import { imageUrl, pageMetadata, withoutGluedDigit } from "@/lib/seo";
+import { imageUrl, pageMetadata, withoutGluedDigit, rotated } from "@/lib/seo";
 import { articleJsonLd, faqJsonLd } from "@/lib/schema";
 import { sectionFaqs, wasUpdated } from "@/lib/guide";
 import { formatDate, ui } from "@/lib/ui";
@@ -55,7 +55,8 @@ export default async function BlogPostPage({ params }: { params: Promise<{ lang:
   // Question-titled sections are already visible on the page, so they can be marked up as FAQ.
   const faqs = sectionFaqs(post.sections);
   const updated = wasUpdated(post.createdAt, post.updatedAt) ? post.updatedAt : null;
-  const related = all.filter((p) => p.slug !== post.slug);
+  // The guides that follow this one in the list: every guide is then linked from four others, not only the first four from all.
+  const related = rotated(all, all.findIndex((p) => p.slug === post.slug) + 1).filter((p) => p.slug !== post.slug);
   const RELATED_MAX = 4;
   const facts = [
     post.author,

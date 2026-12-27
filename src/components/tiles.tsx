@@ -195,13 +195,15 @@ export function PromoTile({ promo, lang, sizes, row }: { promo: PromotionCard; l
 /**
  * Guides (GuideTile with `row`): on a phone a list with a line between the rows, three side by side on an upright tablet, four from a
  * lying one. `few`: the first four of many, so an upright tablet leaves the fourth out instead of putting it alone in a second row.
- * `count`: a whole list; where its last guide would stand alone, the row above gives it company, as in TileGrid.
+ * `count`: a whole list; where its last guide would stand alone, the row above gives it company, as in TileGrid, and one
+ * to three guides stand in the middle of the row instead of leaving it half empty.
  */
 export function GuideList({ children, few = false, count = 0 }: { children: React.ReactNode; few?: boolean; count?: number }) {
   const upright = count > 3 && count % 3 === 1 ? "md:max-lg:flex md:max-lg:flex-wrap md:max-lg:justify-center md:max-lg:[&>li]:w-[calc((100%-2.5rem)/3-0.1px)] md:max-lg:[&>li:nth-last-child(-n+4)]:mx-px" : "";
   const lying = count > 4 && count % 4 === 1 ? "lg:max-xl:flex lg:max-xl:flex-wrap lg:max-xl:justify-center lg:max-xl:[&>li]:w-[calc((100%-3.75rem)/4-0.1px)] lg:max-xl:[&>li:nth-last-child(-n+5)]:mx-px" : "";
+  const short = count > 0 && count < 4 ? "sm:flex sm:flex-wrap sm:justify-center sm:max-md:[&>li]:w-[calc((100%-1.25rem)/2-0.1px)] md:max-lg:[&>li]:w-[calc((100%-2.5rem)/3-0.1px)] lg:[&>li]:w-[calc((100%-3.75rem)/4-0.1px)]" : "";
   return (
-    <ul className={`grid gap-x-3 sm:grid-cols-2 sm:gap-x-5 sm:gap-y-8 md:grid-cols-3 md:gap-y-12 lg:grid-cols-4 max-sm:[&>li+li]:border-t max-sm:[&>li+li]:border-border ${few ? "md:max-lg:[&>li:nth-child(4)]:hidden" : ""} ${upright} ${lying}`}>
+    <ul className={`grid gap-x-3 sm:grid-cols-2 sm:gap-x-5 sm:gap-y-8 md:grid-cols-3 md:gap-y-12 lg:grid-cols-4 max-sm:[&>li+li]:border-t max-sm:[&>li+li]:border-border ${few ? "md:max-lg:[&>li:nth-child(4)]:hidden" : ""} ${upright} ${lying} ${short}`}>
       {children}
     </ul>
   );

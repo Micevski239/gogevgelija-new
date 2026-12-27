@@ -14,6 +14,8 @@ import type { Locale } from "./i18n";
 import { parseWorkingHours, type OpenRule, type WeekHours } from "./hours";
 import { isExpired, isPast, parseEventDate, skopjeDateKey, tomorrowKey, type ParsedEventDate } from "./dates";
 import { SITE_URL } from "./site";
+import { fillerPlan } from "./fillers";
+import { rotated } from "./seo";
 
 function pick(en: string | null | undefined, mk: string | null | undefined, lang: Locale): string {
   if (lang === "mk" && mk && mk.trim() !== "") return mk;
@@ -381,12 +383,29 @@ export async function getListingBySlug(slug: string, lang: Locale): Promise<List
   };
 }
 
-/** Promotions and events attached to a listing, plus other places in its category. */
+/** Guides that have this place among their linked places, newest first. */
+async function getGuidesForListing(listingId: number, lang: Locale): Promise<BlogCard[]> {
+  const links = await supabase.from("listing_blogs").select("blog_id").eq("listing_id", listingId);
+  const ids = (links.data ?? []).map((r) => r.blog_id);
+  if (ids.length === 0) return [];
+  const { data, error } = await supabase
+    .from("blogs")
+    .select(BLOG_CARD_COLUMNS)
+    .in("id", ids)
+    .eq("is_active", true)
+    .eq("published", true)
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return (data ?? []).map((b) => toBlogCard(b, lang));
+}
+
+/** Promotions, events and guides attached to a listing, plus other places in its category. */
 export async function getListingRelations(listing: ListingDetail, lang: Locale) {
-  const [promoLinks, eventLinks, sameCategory] = await Promise.all([
+  const [promoLinks, eventLinks, sameCategory, guides] = await Promise.all([
     supabase.from("listing_promotions").select("promotion_id").eq("listing_id", listing.id),
     supabase.from("event_listings").select("event_id").eq("listing_id", listing.id),
     listing.category ? getListingsByCategory(listing.category.id, lang) : Promise.resolve([]),
+    getGuidesForListing(listing.id, lang),
   ]);
   const promoIds = (promoLinks.data ?? []).map((r) => r.promotion_id);
   const eventIds = (eventLinks.data ?? []).map((r) => r.event_id);
@@ -394,16 +413,21 @@ export async function getListingRelations(listing: ListingDetail, lang: Locale) 
     promoIds.length ? getPromotionsByIds(promoIds, lang) : Promise.resolve([]),
     eventIds.length ? getEventsByIds(eventIds, lang) : Promise.resolve([]),
   ]);
-  const own = sameCategory.filter((l) => l.id !== listing.id).slice(0, 4);
+  // The four that follow this place in its category, not the first four for everyone: in a big category those got all the links.
+  const own = rotated(sameCategory, sameCategory.findIndex((l) => l.id === listing.id) + 1).filter((l) => l.id !== listing.id).slice(0, 4);
   let similar = own;
   if (similar.length < 4) {
     const taken = new Set([listing.id, ...similar.map((l) => l.id)]);
-    const others = (await getAllListings(lang)).filter((l) => !taken.has(l.id) && l.image);
+    const all = await getAllListings(lang);
+    const byId = new Map(all.map((l) => [l.id, l]));
+    const order = fillerPlan(all.map((l) => ({ id: l.id, category: l.category?.id ?? null, canFill: Boolean(l.image) }))).get(listing.id) ?? [];
+    const others = order.filter((id) => !taken.has(id)).flatMap((id) => byId.get(id) ?? []);
     similar = [...similar, ...others.slice(0, 4 - similar.length)];
   }
   return {
     promotions: promotions.filter((p) => !p.expired),
     events: events.filter((e) => !e.past),
+    guides,
     similar,
     // Places of other kinds fill the row where the category has fewer than four others.
     mixed: similar.length > own.length,

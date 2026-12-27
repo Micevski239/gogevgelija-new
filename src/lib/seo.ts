@@ -117,3 +117,14 @@ export type SitemapSection = (typeof SITEMAP_SECTIONS)[number];
 export function sitemapSectionUrl(section: SitemapSection): string {
   return `${SITE_URL}/sitemaps/sitemap/${section}.xml`;
 }
+
+/**
+ * The same list, begun at another item and wrapped round. "More like this" rows used to show the first few of a list on
+ * every page, so a handful of pages got all the links and the rest none; begun at a different item on each page, the
+ * links are spread evenly.
+ */
+export function rotated<T>(list: T[], start: number): T[] {
+  if (list.length === 0) return [];
+  const at = ((start % list.length) + list.length) % list.length;
+  return [...list.slice(at), ...list.slice(0, at)];
+}
