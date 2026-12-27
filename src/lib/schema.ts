@@ -8,6 +8,7 @@ import type { BlogDetail, EventDetail, ListingCard, ListingDetail, PromotionDeta
 import { openingHoursSpecification } from "./hours";
 import { imageUrl, pageUrl } from "./seo";
 import { CITY, CONTACT_EMAIL, CONTACT_PHONE, FACEBOOK_URL, INSTAGRAM_URL, SITE_NAME, SITE_URL, APP_STORE_URL, PLAY_STORE_URL } from "./site";
+import { otherName } from "./place-names";
 
 export const ORG_ID = `${SITE_URL}/#organization`;
 export const WEBSITE_ID = `${SITE_URL}/#website`;
@@ -181,6 +182,7 @@ export function listingJsonLd(listing: ListingDetail, lang: Locale) {
     "@type": type,
     "@id": `${pageUrl}#place`,
     name: listing.title,
+    alternateName: otherName(listing) ?? undefined,
     description: listing.description || undefined,
     url: pageUrl,
     image: images.length ? images : undefined,

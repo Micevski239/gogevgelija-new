@@ -4,6 +4,7 @@ import { isLocale } from "@/lib/i18n";
 import { getListingBySlug, getListingRelations } from "@/lib/content";
 import { imageUrl, pageMetadata, withoutGluedDigit } from "@/lib/seo";
 import { listingJsonLd } from "@/lib/schema";
+import { otherName, trialMeta } from "@/lib/place-names";
 import { categoryHeading } from "@/lib/category-copy";
 import { pastAfter } from "@/lib/dates";
 import { ui } from "@/lib/ui";
@@ -43,6 +44,8 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
     ? `Работно време, ${l.menu.length ? "мени и цени, " : ""}контакт и насоки.`
     : `Opening hours, ${l.menu.length ? "menu and prices, " : ""}contact and directions.`;
   const description = l.description ? `${l.description} ${facts}` : `${l.title}${l.address ? `, ${l.address}` : ""}. ${facts}`;
+  const trial = trialMeta(l, lang, facts);
+  if (trial) return pageMetadata({ lang, path: `/mesta/${l.slug}`, ...trial, absoluteTitle: true, image: imageUrl(l.image) });
   return pageMetadata({ lang, path: `/mesta/${l.slug}`, title, description, image: imageUrl(l.image) });
 }
 
@@ -59,6 +62,8 @@ export default async function ListingPage({ params }: { params: Promise<{ lang: 
   const { promotions, events, similar, mixed } = await getListingRelations(listing, lang);
   const t = ui(lang);
   const c = placeCopy(lang);
+  const mk = lang === "mk";
+  const latinName = otherName(listing);
   const images = [...new Set(listing.images.map(imageUrl).filter((v): v is string => Boolean(v)))];
   const paragraphs = listing.description.split(/\n+/).map((p) => p.trim()).filter(Boolean);
   const hasInfo = Boolean(listing.hours || listing.phoneNumber || listing.googleMapsUrl || listing.address || listing.websiteUrl || listing.instagramUrl || listing.facebookUrl);
@@ -90,6 +95,8 @@ export default async function ListingPage({ params }: { params: Promise<{ lang: 
           ]}
         />
         <h1 className={PAGE_TITLE}>{listing.title}</h1>
+        {/* The name as the place writes it in Latin, for people who know it from its sign or its profiles. */}
+        {mk && latinName && <p className="-mt-3 text-sm text-muted md:text-base">{latinName}</p>}
 
         {/* Source order is the phone's order: photos, then call and directions, then the text. */}
         <div className={`grid gap-8 md:mt-3 lg:gap-x-12 lg:gap-y-14 ${hasInfo ? columns : ""}`}>

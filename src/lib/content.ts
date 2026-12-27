@@ -99,6 +99,8 @@ export interface MenuSection {
 }
 
 export interface ListingDetail extends ListingCard {
+  /** The name in the other language (Latin on the Macedonian page), when it is written differently. */
+  altTitle: string | null;
   description: string;
   amenitiesTitle: string;
   amenities: string[];
@@ -359,8 +361,11 @@ export async function getListingBySlug(slug: string, lang: Locale): Promise<List
   if (error) throw error;
   if (!data) return null;
   const menu = toMenu(lang === "mk" && Array.isArray(data.menu_mk) && data.menu_mk.length > 0 ? data.menu_mk : data.menu_en);
+  const card = toListingCard(data, lang);
+  const other = ((lang === "mk" ? data.title_en : data.title_mk) ?? "").trim();
   return {
-    ...toListingCard(data, lang),
+    ...card,
+    altTitle: other && other.toLowerCase() !== card.title.trim().toLowerCase() ? other : null,
     description: pick(data.description_en, data.description_mk, lang),
     amenitiesTitle: pick(data.amenities_title_en, data.amenities_title_mk, lang),
     amenities: pickAmenities(data.amenities_en, data.amenities_mk, lang),
