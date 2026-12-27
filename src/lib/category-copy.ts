@@ -104,7 +104,8 @@ function noun(slug: string, name: string, lang: Locale): string {
   return name.toLowerCase();
 }
 
-function list(names: string[], lang: Locale): string {
+/** "A, B и C" / "A, B and C". */
+export function list(names: string[], lang: Locale): string {
   if (names.length <= 1) return names.join("");
   const and = lang === "mk" ? " и " : " and ";
   return `${names.slice(0, -1).join(", ")}${and}${names[names.length - 1]}`;

@@ -1,4 +1,5 @@
 import { getAllBlogPosts, getListingCategories } from "@/lib/content";
+import { NEW_YEAR_PATH } from "@/lib/new-year";
 import { CITY, CONTACT_EMAIL, SITE_NAME, SITE_URL } from "@/lib/site";
 
 export const revalidate = 3600;
@@ -20,6 +21,7 @@ export async function GET() {
     link("Places", "/en/mesta", "all listed businesses"),
     link("Open now", "/en/otvoreno-sega", "businesses open at this moment, Europe/Skopje time"),
     link("Events", "/en/nastani", "upcoming events in the city"),
+    link("New Year in Gevgelija", `/en${NEW_YEAR_PATH}`, "where to see in the New Year: venues, entry prices and bookings, refilled every December"),
     link("Deals", "/en/promocii", "current promotions and discount codes"),
     link("Guides", "/en/blog", "practical guides for visitors and residents"),
     "",

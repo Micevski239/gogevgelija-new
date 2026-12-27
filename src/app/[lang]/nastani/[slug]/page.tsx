@@ -5,6 +5,7 @@ import { getAllEvents, getEventBySlug } from "@/lib/content";
 import { imageUrl, pageMetadata, withoutGluedDigit } from "@/lib/seo";
 import { eventJsonLd } from "@/lib/schema";
 import { eventWhen, pastAfter, type ParsedEventDate } from "@/lib/dates";
+import { NEW_YEAR_PATH, inNewYearProgram } from "@/lib/new-year";
 import { ui } from "@/lib/ui";
 import { supabase } from "@/lib/supabase";
 import { SITE_URL } from "@/lib/site";
@@ -72,6 +73,8 @@ export default async function EventPage({ params }: { params: Promise<{ lang: st
   // The page is cached for a day, so the browser checks the date again.
   const life = { until: pastAfter(date), past: event.past };
   const related = all.filter((e) => !e.past && e.id !== event.id).slice(0, 6);
+  // An evening of the New Year program is one step under the page that lists them all.
+  const newYear = inNewYearProgram(event) ? [{ name: mk ? "Дочек на Нова година" : "New Year", path: NEW_YEAR_PATH }] : [];
   const directionsHref = event.googleMapsUrl ?? (venue ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(location)}` : null);
 
   return (
@@ -80,7 +83,7 @@ export default async function EventPage({ params }: { params: Promise<{ lang: st
       <TrackContent kind="event" id={event.id} />
 
       <Container className="flex flex-col gap-5 pt-3 md:pt-6">
-        <Breadcrumbs lang={lang} crumbs={[{ name: t.nav.events, path: "/nastani" }, { name: event.title, path: `/nastani/${event.slug}` }]} />
+        <Breadcrumbs lang={lang} crumbs={[{ name: t.nav.events, path: "/nastani" }, ...newYear, { name: event.title, path: `/nastani/${event.slug}` }]} />
         <DetailLayout
           title={event.title}
           notice={<WhileUpcoming {...life} after={<OverNotice>{mk ? "Овој настан помина." : "This event is over."}</OverNotice>}>{null}</WhileUpcoming>}

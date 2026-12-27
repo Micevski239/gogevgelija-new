@@ -2,12 +2,13 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { isLocale } from "@/lib/i18n";
 import { getAllEvents } from "@/lib/content";
+import { NEW_YEAR_PATH, newYearOf, newYearProgram } from "@/lib/new-year";
 import { pageMetadata } from "@/lib/seo";
 import { ui } from "@/lib/ui";
 import { INSTAGRAM_URL, SITE_URL } from "@/lib/site";
 import { Breadcrumbs, Container, SectionHeading } from "@/components/blocks";
 import EventProgram from "@/components/event-program";
-import { AppStrip, EmptyState, PageHero } from "@/components/page-ui";
+import { AppStrip, EmptyState, JumpLinks, PageHero } from "@/components/page-ui";
 import ShowMore from "@/components/show-more";
 import { EventRow } from "@/components/tiles";
 import JsonLd from "@/components/json-ld";
@@ -39,6 +40,8 @@ export default async function EventsPage({ params }: { params: Promise<{ lang: s
   const events = await getAllEvents(lang);
   const upcoming = events.filter((e) => !e.past);
   const past = events.filter((e) => e.past).slice(0, 12);
+  const year = newYearOf();
+  const newYearAhead = newYearProgram(upcoming, year).eve.length > 0;
 
   return (
     <main className="flex flex-col gap-14 pb-4 md:gap-24">
@@ -59,7 +62,14 @@ export default async function EventsPage({ params }: { params: Promise<{ lang: s
           title={mk ? "Настани во Гевгелија" : "Events in Gevgelija"}
           lead={mk ? "Концерти, забави и програма за деца, ден по ден." : "Concerts, parties and shows for children, day by day."}
           leadClass={upcoming.length === 0 ? "max-xl:hidden" : ""}
-        />
+        >
+          {newYearAhead && (
+            <JumpLinks
+              label={mk ? "Празници" : "Holidays"}
+              links={[{ href: `/${lang}${NEW_YEAR_PATH}`, label: mk ? `Дочек на Нова година ${year}` : `New Year ${year}` }]}
+            />
+          )}
+        </PageHero>
       </Container>
 
       <Container>
