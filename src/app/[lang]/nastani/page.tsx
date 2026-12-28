@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { isFullLocale } from "@/lib/i18n";
 import { getAllEvents } from "@/lib/content";
 import { NEW_YEAR_PATH, newYearOf, newYearProgram } from "@/lib/new-year";
+import { VALENTINE_PATH, inValentineSeason, valentineYear } from "@/lib/valentines";
 import { pageMetadata } from "@/lib/seo";
 import { ui } from "@/lib/ui";
 import { INSTAGRAM_URL, SITE_URL } from "@/lib/site";
@@ -42,6 +43,11 @@ export default async function EventsPage({ params }: { params: Promise<{ lang: s
   const past = events.filter((e) => e.past).slice(0, 12);
   const year = newYearOf();
   const newYearAhead = newYearProgram(upcoming, year).eve.length > 0;
+  // The pages that gather one holiday, while that holiday is ahead.
+  const holidays = [
+    ...(newYearAhead ? [{ href: `/${lang}${NEW_YEAR_PATH}`, label: mk ? `Дочек на Нова година ${year}` : `New Year ${year}` }] : []),
+    ...(inValentineSeason() ? [{ href: `/${lang}${VALENTINE_PATH}`, label: mk ? `Денот на вљубените ${valentineYear()}` : `Valentine’s Day ${valentineYear()}` }] : []),
+  ];
 
   return (
     <main className="flex flex-col gap-14 pb-4 md:gap-24">
@@ -63,12 +69,7 @@ export default async function EventsPage({ params }: { params: Promise<{ lang: s
           lead={mk ? "Концерти, забави и програма за деца, ден по ден." : "Concerts, parties and shows for children, day by day."}
           leadClass={upcoming.length === 0 ? "max-xl:hidden" : ""}
         >
-          {newYearAhead && (
-            <JumpLinks
-              label={mk ? "Празници" : "Holidays"}
-              links={[{ href: `/${lang}${NEW_YEAR_PATH}`, label: mk ? `Дочек на Нова година ${year}` : `New Year ${year}` }]}
-            />
-          )}
+          {holidays.length > 0 && <JumpLinks label={mk ? "Празници" : "Holidays"} links={holidays} />}
         </PageHero>
       </Container>
 

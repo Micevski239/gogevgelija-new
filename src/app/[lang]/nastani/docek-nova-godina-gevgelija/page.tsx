@@ -1,10 +1,11 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { isFullLocale, type FullLocale } from "@/lib/i18n";
-import { getAllEvents, getAllPromotions, getEventBySlug, type EventCard } from "@/lib/content";
+import { getAllEvents, getAllPromotions } from "@/lib/content";
+import { eventOffers } from "@/lib/event-offers";
 import { list } from "@/lib/category-copy";
 import { NEW_YEAR_PATH, isNewYearDeal, newYearOf, newYearProgram, venuesOf, type NewYearProgram } from "@/lib/new-year";
-import { clip, pageMetadata } from "@/lib/seo";
+import { pageMetadata } from "@/lib/seo";
 import { ui } from "@/lib/ui";
 import { SITE_URL } from "@/lib/site";
 import { Breadcrumbs, Container, Section } from "@/components/blocks";
@@ -63,19 +64,6 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   return pageMetadata({ lang, path: NEW_YEAR_PATH, title: w.title, description: w.description });
 }
 
-/** What a venue wrote about its evening, as one short text: who plays, what the price covers, where to book.
- *  The venue is named as on the event itself, the same name the description above the list uses. */
-async function offers(eve: EventCard[], lang: FullLocale): Promise<{ title: string; text: string }[]> {
-  const details = await Promise.all(eve.map((e) => getEventBySlug(e.slug, lang)));
-  const items = details.flatMap((d) => {
-    const text = d?.description.split(/\n+/).map((s) => s.trim()).filter(Boolean).join(" ");
-    return d && text ? [{ venue: d.location.trim() || d.venues[0]?.title || "", event: d.title, text: clip(text, 420) }] : [];
-  });
-  // Two evenings at one venue are told apart by the name of the evening.
-  const twice = (venue: string) => items.filter((i) => i.venue === venue).length > 1;
-  return items.map((i) => ({ title: !i.venue || twice(i.venue) ? i.event : i.venue, text: i.text }));
-}
-
 export default async function NewYearPage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
   if (!isFullLocale(lang)) notFound();
@@ -87,7 +75,7 @@ export default async function NewYearPage({ params }: { params: Promise<{ lang: 
   const w = words(lang, year, program);
   const deals = promos.filter((p) => !p.expired && isNewYearDeal(p.title));
   const listed = [...program.eve, ...program.after, ...program.season];
-  const texts = w.stage === "ahead" ? await offers(program.eve, lang) : [];
+  const texts = w.stage === "ahead" ? await eventOffers(program.eve, lang) : [];
   const more = program.season.length + deals.length;
 
   const eve = program.eve.length > 0 && (

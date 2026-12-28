@@ -3,6 +3,7 @@ import { supabase } from "@/lib/supabase";
 import { locales } from "@/lib/i18n";
 import { pageLocales } from "@/lib/greek-pages";
 import { NEW_YEAR_PATH } from "@/lib/new-year";
+import { VALENTINE_PATH } from "@/lib/valentines";
 import { SITEMAP_SECTIONS, bulkStamps, imageUrl, languageAlternates, pageUrl } from "@/lib/seo";
 
 export const revalidate = 3600;
@@ -92,6 +93,7 @@ export default async function sitemap(props: { id: Promise<string> }): Promise<M
     ...localized("/otvoreno-sega", { changeFrequency: "hourly", priority: 0.8 }),
     ...localized("/nastani", { lastModified: ev.latest, changeFrequency: "daily", priority: 0.8 }),
     ...localized(NEW_YEAR_PATH, { lastModified: ev.latest, changeFrequency: "weekly", priority: 0.7 }),
+    ...localized(VALENTINE_PATH, { lastModified: ev.latest, changeFrequency: "weekly", priority: 0.7 }),
     ...localized("/promocii", { lastModified: pr.latest, changeFrequency: "daily", priority: 0.7 }),
     ...localized("/vodic", { lastModified: bl.latest, changeFrequency: "weekly", priority: 0.8 }),
     ...localized("/blog", { lastModified: bl.latest, changeFrequency: "weekly", priority: 0.7 }),

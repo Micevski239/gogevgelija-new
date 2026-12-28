@@ -6,6 +6,7 @@ import { imageUrl, pageMetadata, withoutGluedDigit } from "@/lib/seo";
 import { eventJsonLd } from "@/lib/schema";
 import { eventWhen, pastAfter, type ParsedEventDate } from "@/lib/dates";
 import { NEW_YEAR_PATH, inNewYearProgram } from "@/lib/new-year";
+import { VALENTINE_PATH, inValentineProgram } from "@/lib/valentines";
 import { ui } from "@/lib/ui";
 import { supabase } from "@/lib/supabase";
 import { SITE_URL } from "@/lib/site";
@@ -74,7 +75,8 @@ export default async function EventPage({ params }: { params: Promise<{ lang: st
   const life = { until: pastAfter(date), past: event.past };
   const related = all.filter((e) => !e.past && e.id !== event.id).slice(0, 6);
   // An evening of the New Year program is one step under the page that lists them all.
-  const newYear = inNewYearProgram(event) ? [{ name: mk ? "Дочек на Нова година" : "New Year", path: NEW_YEAR_PATH }] : [];
+  const newYear = inNewYearProgram(event) ? [{ name: mk ? "Дочек на Нова година" : "New Year", path: NEW_YEAR_PATH }]
+    : inValentineProgram(event) ? [{ name: mk ? "Денот на вљубените" : "Valentine’s Day", path: VALENTINE_PATH }] : [];
   const directionsHref = event.googleMapsUrl ?? (venue ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(location)}` : null);
 
   return (
